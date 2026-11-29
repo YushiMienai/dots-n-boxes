@@ -5,8 +5,8 @@ import {ICell, ILine, IPlayer} from '@types'
 
 // Моковые данные для тестов
 const mockPlayers: IPlayer[] = [
-  {id: 'player-1', name: 'Анна', isOnline: true, score: '0'},
-  {id: 'player-2', name: 'Борис', isOnline: false, score: '0'},
+  {id: 'player-1', name: 'Анна', isOnline: true},
+  {id: 'player-2', name: 'Борис', isOnline: false},
 ]
 
 const dummyLine: ILine = {lineId: 'h-0-0', ownerId: null}

@@ -1,15 +1,15 @@
 export interface IAuthResponse {
+  id: string
   name: string
   accessToken: string
-  refreshToken: string
   roomId: string | undefined
 }
 
-export interface ILoginRequest {
+export interface IAuthRequest {
   name: string
   password: string
 }
 
-export interface IRegisterRequest extends ILoginRequest {
+export interface IRegisterRequest extends IAuthRequest {
   confirmPassword: string
 }

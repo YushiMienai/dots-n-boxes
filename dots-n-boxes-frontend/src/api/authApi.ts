@@ -1,11 +1,11 @@
-import {IAuthResponse, ILoginRequest, IRegisterRequest} from '@types'
+import {IAuthResponse, IAuthRequest, IRegisterRequest} from '@types'
 import {API_CONFIG} from '@config'
 import {authClient} from './apiClient'
 
 const authEndpoints = API_CONFIG.endpoints.auth
 
 export const authApi = {
-  login: async (credentials: ILoginRequest): Promise<IAuthResponse> => {
+  login: async (credentials: IAuthRequest): Promise<IAuthResponse> => {
     const {data} = await authClient.post<IAuthResponse>(authEndpoints.login, credentials)
     return data
   },
@@ -24,8 +24,6 @@ export const authApi = {
 
   refreshToken: async (): Promise<string> => {
     const {data} = await authClient.post<{accessToken: string}>(authEndpoints.refresh)
-    console.log('refreshToken', data)
-    const {accessToken} = await data
-    return accessToken
+    return data.accessToken
   }
 }

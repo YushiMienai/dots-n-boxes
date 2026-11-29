@@ -37,7 +37,7 @@
 - Дельты (`player-joined`) — перекладывание ответственности на фронт.
 
 ### Мягкое отключение (disconnect) vs жёсткое (leave-room)
-- `disconnect`: `isOnline: false`, `socketId: null`. Игрок остаётся (F5).
+- `disconnect`: `isOnline: false`, привязка в `socketToPlayer` удаляется. Игрок остаётся (F5).
 - `leave-room`: полное удаление. Игрок вышел.
 
 ### `isOnline` — только в памяти, не в БД
@@ -62,5 +62,5 @@
 ## Поток F5
 1. `App` монтирует → `socket.connect()`.
 2. `GameBoard` → `socket.emit('join-room')`.
-3. `handlePlayerJoin` находит `existing` по `playerId`, обновляет `socketId`.
+3. `handlePlayerJoin` находит `existing` по `playerId`, перепривязывает `socketId` в индексе `socketToPlayer`.
 4. Счёт сохранён. `game-state` разослан.

@@ -1,8 +1,8 @@
 import {useState, useRef, ReactNode} from 'react'
 import {Link} from 'react-router-dom'
 import {MenuItemsProps} from '@types'
-import {list} from '@utils'
 import {SvgImage} from '../svgImage.tsx'
+import {MenuList} from './menuList.tsx'
 
 interface MenuMobileProps {
   name: string
@@ -81,7 +81,11 @@ export const MenuMobile = ({
             )}
 
             <div className='menu-sidebar-items'>
-              {list(link, button, menuItems)}
+              <MenuList
+                menuItems={menuItems}
+                renderButton={button}
+                renderLink={link}
+              />
               {children}
             </div>
           </div>

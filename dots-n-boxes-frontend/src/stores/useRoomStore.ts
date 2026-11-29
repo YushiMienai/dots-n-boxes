@@ -54,12 +54,7 @@ export const useRoomStore = create<RoomStore>()(
       })
     },
 
-    changeName: (name: string) => {
-      set({name})
-    },
-
-    setLoading: (loading: boolean) => {
-      set({isLoading: loading})
-    }
+    changeName: (name: string) => set({name}),
+    setLoading: (loading: boolean) => set({isLoading: loading})
   })
 )

@@ -56,7 +56,7 @@ export function setupSocket(fastify: FastifyInstance) {
       try {
         const playerId = socket.data.playerId
         const playerName = socket.data.playerName
-        const player: IPlayer = {id: playerId, name: playerName, isOnline: true, gameRoomId: roomId}
+        const player: IPlayer = {id: playerId, name: playerName, isOnline: true}
 
         // Сначала валидируем вход в GameManager (RoomFullError/RoomNotFound),
         // и только потом подписываем сокет на комнату. Иначе при ошибке
@@ -83,7 +83,7 @@ export function setupSocket(fastify: FastifyInstance) {
         // 1. Убираем из Socket.IO room
         socket.leave(`room:${roomId}`)
 
-        // 2. Убираем из GameManager (передаём socketId, roomId не нужен — мы это обсуждали)
+        // 2. Убираем из GameManager (передаём socketId — GameManager найдёт игрока по индексу)
         const state = await gameManager.handleLeaveRoom(socket.id)
         socket.data.roomId = null
 

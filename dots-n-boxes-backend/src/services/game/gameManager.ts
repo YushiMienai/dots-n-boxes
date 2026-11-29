@@ -1,4 +1,4 @@
-import {EGameStatus, ICell, IGameState, ILine, IPlayer} from '@types'
+import {EGameStatus, ICell, IGameState, IPlayer, ILine} from '@types'
 import {BOARD_SIZE} from '@constants'
 import {RoomService} from '../repository/roomService'
 import {findClosedCells, isBorderLine} from '@utils'
@@ -17,7 +17,26 @@ import {RoomNotFound, RoomFullError} from '@errors'
 export class GameManager {
   private games = new Map<string, IGameState>()
 
+  /**
+   * Индекс socketId → {roomId, playerId}. Единственное место, где живёт
+   * соответствие «сокет ↔ игрок». В IGameState (и в players) socketId НЕ
+   * хранится — клиенту это служебное поле не нужно.
+   */
+  private socketToPlayer = new Map<string, { roomId: string; playerId: string }>()
+
   constructor(private roomService: RoomService) {}
+
+  /**
+   * Привязывает socketId к игроку. Заодно чистит прежнюю привязку
+   * этого же playerId (переподключение после F5), чтобы не оставлять
+   * висящие сокеты в индексе.
+   */
+  private bindSocket(socketId: string, roomId: string, playerId: string) {
+    for (const [sid, binding] of this.socketToPlayer) {
+      if (binding.playerId === playerId) this.socketToPlayer.delete(sid)
+    }
+    this.socketToPlayer.set(socketId, {roomId, playerId})
+  }
 
   private createInitialGameState(
     roomId: string,
@@ -100,14 +119,14 @@ export class GameManager {
       game = this.createInitialGameState(roomId, room.name, room.maxPlayers, room.boardSize)
 
       // Засеваем игроков из БД (могли войти через HTTP до рестарта сервера).
-      // socketId = null, isOnline = false — при join обновим socketId.
+      // isOnline = false — при join обновим статус.
       // Это критично для проверки maxPlayers: без этого in-memory
       // game.players пуст и лимит не соблюдается.
       if (room.players?.length) {
         game.players = room.players.map(p => ({
-          ...p,
-          socketId: null,
-          isOnline: false
+          id: p.id,
+          name: p.name,
+          isOnline: false,
         }))
         if (game.players.length >= game.maxPlayers) {
           game.status = EGameStatus.IN_PROGRESS
@@ -117,11 +136,13 @@ export class GameManager {
       this.games.set(roomId, game)
     }
 
-    // Если этот playerId уже в комнате — обновляем socketId (переподключение)
+    // Если этот playerId уже в комнате — обновляем индекс (переподключение).
+    // Старую запись socketToPlayer для этого playerId (если была) чистим,
+    // чтобы не копить висящие сокеты после F5.
     const existingPlayer = game.players.find(p => p.id === player.id)
     if (existingPlayer) {
-      existingPlayer.socketId = socketId
       existingPlayer.isOnline = true
+      this.bindSocket(socketId, roomId, player.id)
       return game
     }
 
@@ -129,7 +150,9 @@ export class GameManager {
       throw new RoomFullError()
     }
 
-    game.players.push({...player, socketId, isOnline: true})
+    const newPlayer: IPlayer = {id: player.id, name: player.name, isOnline: true}
+    game.players.push(newPlayer)
+    this.bindSocket(socketId, roomId, player.id)
 
     if (game.players.length === game.maxPlayers) {
       game.status = EGameStatus.IN_PROGRESS
@@ -151,31 +174,34 @@ export class GameManager {
    * @returns IGameState (для остальных) или null, если игра удалена
    */
   async handleLeaveRoom(socketId: string): Promise<IGameState | null> {
-    for (const [roomId, game] of this.games) {
-      const player = game.players.find(p => p.socketId === socketId)
-      if (!player) continue
+    const binding = this.socketToPlayer.get(socketId)
+    if (!binding) return null
 
-      game.players = game.players.filter(p => p.socketId !== socketId)
+    const {roomId, playerId} = binding
+    this.socketToPlayer.delete(socketId)
 
-      if (game.players.length === 0) {
-        this.games.delete(roomId)
-        return null
-      }
+    const game = this.games.get(roomId)
+    if (!game) return null
 
-      // Явный выход из идущей игры → комната возвращается в WAITING,
-      // поле и счёт обнуляются (линии хранятся только в памяти).
-      if (game.status === EGameStatus.IN_PROGRESS) {
-        const freshGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize)
-        freshGame.players = game.players
-        freshGame.activePlayerIndex = 0
-        freshGame.status = EGameStatus.WAITING
-        this.games.set(roomId, freshGame)
-        return freshGame
-      }
+    game.players = game.players.filter(p => p.id !== playerId)
 
-      return game
+    if (game.players.length === 0) {
+      this.games.delete(roomId)
+      return null
     }
-    return null
+
+    // Явный выход из идущей игры → комната возвращается в WAITING,
+    // поле и счёт обнуляются (линии хранятся только в памяти).
+    if (game.status === EGameStatus.IN_PROGRESS) {
+      const freshGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize)
+      freshGame.players = game.players
+      freshGame.activePlayerIndex = 0
+      freshGame.status = EGameStatus.WAITING
+      this.games.set(roomId, freshGame)
+      return freshGame
+    }
+
+    return game
   }
 
   /**
@@ -192,23 +218,28 @@ export class GameManager {
    * @returns IGameState (для io.emit) или null, если сокет не в игре
    */
   async handleDisconnect(socketId: string): Promise<IGameState | null> {
-    for (const [roomId, game] of this.games) {
-      const player = game.players.find(p => p.socketId === socketId)
-      if (!player) continue
+    const binding = this.socketToPlayer.get(socketId)
+    if (!binding) return null
 
-      player.socketId = null
-      player.isOnline = false
+    const {roomId, playerId} = binding
+    this.socketToPlayer.delete(socketId)
 
-      // Если все отключились — удаляем игру
-      const anyOnline = game.players.some(p => p.socketId !== null)
-      if (!anyOnline) {
-        this.games.delete(roomId)
-        return null
-      }
+    const game = this.games.get(roomId)
+    if (!game) return null
 
-      return game
+    const player = game.players.find(p => p.id === playerId)
+    if (!player) return null
+
+    player.isOnline = false
+
+    // Если все отключились — удаляем игру
+    const anyOnline = game.players.some(p => p.isOnline)
+    if (!anyOnline) {
+      this.games.delete(roomId)
+      return null
     }
-    return null
+
+    return game
   }
 
   getState(roomId: string): IGameState | null {
@@ -236,7 +267,10 @@ export class GameManager {
     if (!game) throw new Error('Game not found')
     if (game.status !== EGameStatus.IN_PROGRESS) throw new Error('Not in progress')
 
-    const player = game.players.find(p => p.socketId === socketId)
+    const binding = this.socketToPlayer.get(socketId)
+    if (!binding || binding.roomId !== roomId) throw new Error('Player not in game')
+
+    const player = game.players.find(p => p.id === binding.playerId)
     if (!player) throw new Error('Player not in game')
     if (game.activePlayerIndex !== game.players.indexOf(player)) throw new Error('Not your turn')
 

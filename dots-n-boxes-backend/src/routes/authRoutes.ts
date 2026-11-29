@@ -26,7 +26,7 @@ export async function authRoutes(fastify: FastifyInstance) {
       reply.header('Set-Cookie',
         `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; ${secureHeaderPart}`
       )
-      return {name: player.name, accessToken}
+      return {id: player.id, name: player.name, accessToken}
     }
   )
 
@@ -43,7 +43,7 @@ export async function authRoutes(fastify: FastifyInstance) {
       reply.header('Set-Cookie',
         `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; ${secureHeaderPart}`
       )
-      return {name: player.name, accessToken, roomId}
+      return {id: player.id, name: player.name, accessToken, roomId}
     }
   )
 

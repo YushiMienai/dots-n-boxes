@@ -1,13 +1,12 @@
 import {Link} from 'react-router-dom'
 import {useLogin} from '@hooks'
-import {ILoginRequest} from '@types'
+import {IAuthRequest} from '@types'
 import {AuthLayout, Form} from '@components'
 
 export const Login = () => {
   const loginMutation = useLogin()
 
-  const onSubmit = (data: ILoginRequest) => {
-    console.log(data)
+  const onSubmit = (data: IAuthRequest) => {
     loginMutation.mutate(data)
   }
 
@@ -27,7 +26,7 @@ export const Login = () => {
         </>
       }
     >
-      <Form<ILoginRequest>
+      <Form<IAuthRequest>
         onSubmit={onSubmit}
         title={
           <div className='titleWithIcon'>
@@ -36,12 +35,12 @@ export const Login = () => {
           </div>
         }
       >
-        <Form.Input<ILoginRequest>
+        <Form.Input<IAuthRequest>
           name='name'
           placeholder='Имя пользователя'
           rules={{required: 'Имя пользователя обязательно'}}
         />
-        <Form.Password<ILoginRequest> />
+        <Form.Password<IAuthRequest> />
         {loginMutation.isError && (
           <div className='errorBlock'>
             <p className='errorText'>{loginMutation.error?.message}</p>

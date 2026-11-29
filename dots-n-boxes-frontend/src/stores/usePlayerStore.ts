@@ -22,15 +22,9 @@ export const usePlayerStore = create<PlayerStore>()(
       name: '',
       currentRoomId: '',
 
-      update: (id: string, name: string) => {
-        set({id, name})
-      },
-      enterRoom: (currentRoomId: string) => {
-        set({currentRoomId})
-      },
-      leaveRoom: () => {
-        set({currentRoomId: ''})
-      }
+      update: (id: string, name: string) => set({id, name}),
+      enterRoom: (currentRoomId: string) => set({currentRoomId}),
+      leaveRoom: () => set({currentRoomId: ''})
     }),
     {
       name: 'player-store'

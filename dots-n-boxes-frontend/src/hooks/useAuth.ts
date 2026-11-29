@@ -12,7 +12,7 @@ export const useLogin = () => {
   return useMutation({
     mutationFn: authApi.login,
     onSuccess: (data) => {
-      loginStore(data.name, data.accessToken)
+      loginStore(data.id, data.name, data.accessToken)
       if (data.roomId) {
         enterRoom(data.roomId)
         navigate(`/rooms/${data.roomId}`)
@@ -30,7 +30,7 @@ export const useRegister = () => {
   return useMutation({
     mutationFn: authApi.register,
     onSuccess: (data: IAuthResponse) => {
-      loginStore(data.name, data.accessToken)
+      loginStore(data.id, data.name, data.accessToken)
       navigate('/rooms')
     }
   })

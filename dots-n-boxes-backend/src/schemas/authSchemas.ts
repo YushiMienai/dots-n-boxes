@@ -11,6 +11,7 @@ const requestBody = z.object({
 })
 
 const responseBody = z.object({
+  id: z.string(),
   name: z.string(),
   accessToken: z.string(),
   roomId: z.string().optional()

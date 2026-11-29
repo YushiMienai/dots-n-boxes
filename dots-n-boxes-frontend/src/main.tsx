@@ -13,7 +13,8 @@ const queryClient = new QueryClient({
         // Быстро ретраим сетевые ошибки
         if (error.message === 'Network Error') return failureCount < 2
         // Серверные ошибки - 1 попытка
-        if (error.status >= 500) return failureCount < 1
+        const status = (error as {status?: number}).status
+        if (status !== undefined && status >= 500) return failureCount < 1
         return false
       }
     },

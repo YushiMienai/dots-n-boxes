@@ -29,12 +29,12 @@
       "@config": ["./config"],
       "@styles": ["./styles/index.css"],
       "@svg": ["./types/svg"],
-      "@constants": ["./types/constants"]
+      "@constants": ["./constants"]
     },
     "allowSyntheticDefaultImports": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom"]
+    "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "../shared"],
   "exclude": ["node_modules"],
   "references": [{ "path": "./tsconfig.node.json"}]
 }

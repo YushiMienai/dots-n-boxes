@@ -1,4 +1,4 @@
-import {EAccessLevel} from './enums.ts'
+import {EAccessLevel} from '@types'
 
 export const ACCESS_OPTIONS: {value: EAccessLevel; label: string; hint: string}[] = [
   {value: EAccessLevel.PUBLIC,       label: 'Публичная',             hint: 'Заходит кто угодно'},

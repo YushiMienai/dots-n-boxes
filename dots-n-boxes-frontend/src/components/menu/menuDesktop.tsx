@@ -2,7 +2,7 @@ import {ReactNode} from 'react'
 import {SvgImage} from '../svgImage.tsx'
 import {Link} from 'react-router-dom'
 import {MenuItemsProps} from '@types'
-import {list} from '@utils'
+import {MenuList} from './menuList.tsx'
 
 interface MenuDesktopProps {
   name: string
@@ -32,7 +32,11 @@ export const MenuDesktop = ({name, children, menuItems}: MenuDesktopProps) => {
           <span className='menu-player-name'>{name}</span>
         </div>
       )}
-      {list(link, button, menuItems)}
+      <MenuList
+        menuItems={menuItems}
+        renderButton={button}
+        renderLink={link}
+      />
       {children}
     </div>
   )
