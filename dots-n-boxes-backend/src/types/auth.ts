@@ -6,3 +6,9 @@ export interface IRefreshToken {
   ipAddress: string
   isRevoked: boolean
 }
+
+export interface GooglePlayer {
+  googleId: string
+  name: string
+  email: string
+}

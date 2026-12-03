@@ -4,7 +4,6 @@ export class CreateInitialTables20251113050253 implements MigrationInterface {
   name = 'CreateInitialTables20251113050253'
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Создаем таблицу game_rooms
     await queryRunner.query(`
             CREATE TABLE game_rooms (
                 id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -16,7 +15,6 @@ export class CreateInitialTables20251113050253 implements MigrationInterface {
             )
         `)
 
-    // Создаем таблицу players
     await queryRunner.query(`
             CREATE TABLE players (
                 id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -31,7 +29,6 @@ export class CreateInitialTables20251113050253 implements MigrationInterface {
             )
         `)
 
-    // Создаем таблицу game_states (если нужна)
     await queryRunner.query(`
             CREATE TABLE game_states (
                 id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -48,14 +45,12 @@ export class CreateInitialTables20251113050253 implements MigrationInterface {
             )
         `)
 
-    // Создаем индексы для улучшения производительности
     await queryRunner.query('CREATE INDEX idx_players_game_room_id ON players(game_room_id)')
     await queryRunner.query('CREATE INDEX idx_players_is_online ON players(is_online)')
     await queryRunner.query('CREATE INDEX idx_game_rooms_is_game_started ON game_rooms(is_game_started)')
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    // Удаляем в обратном порядке (из-за foreign keys)
     await queryRunner.query('DROP TABLE game_states')
     await queryRunner.query('DROP TABLE players')
     await queryRunner.query('DROP TABLE game_rooms')

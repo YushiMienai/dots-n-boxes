@@ -15,6 +15,11 @@ export const authApi = {
     return data
   },
 
+  google: async (token: string | undefined): Promise<IAuthResponse> => {
+    const {data} = await authClient.post<IAuthResponse>(authEndpoints.google, {token})
+    return data
+  },
+
   logout: () => authClient.delete(authEndpoints.logout),
 
   /*getProfile: async (): Promise<IPlayer> => {

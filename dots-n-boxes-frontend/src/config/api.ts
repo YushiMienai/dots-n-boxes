@@ -13,7 +13,8 @@ export const API_CONFIG = {
       login: '/login',
       register: '/register',
       logout: '/logout',
-      refresh: '/refresh'
+      refresh: '/refresh',
+      google: '/google'
     },
 
     // Текущий игрок (мой профиль)

@@ -34,7 +34,7 @@ describe('apiClient interceptors', () => {
 
   it('добавляет заголовок Authorization, если в сторе есть accessToken', async () => {
     const accessToken = 'valid-token-123'
-    useAuthStore.getState().login('Алексей', accessToken)
+    useAuthStore.getState().login('someId', 'Алексей', accessToken)
 
     const mockAdapter = vi.fn(async (config) => ({
       data: {ok: true},
@@ -53,7 +53,7 @@ describe('apiClient interceptors', () => {
   it('обновляет токен при ошибке 401, переподключает сокет и повторяет запрос', async () => {
     const freshAccessToken = 'fresh-token-999'
     const data = {secret: 'data'}
-    useAuthStore.getState().login('Алексей', 'expired-token')
+    useAuthStore.getState().login('someId', 'Алексей', 'expired-token')
 
     const postSpy = vi.spyOn(axios, 'post').mockResolvedValueOnce({
       data: {accessToken: freshAccessToken},
@@ -82,7 +82,7 @@ describe('apiClient interceptors', () => {
   })
 
   it('ставит параллельные 401-запросы в очередь (failedQueue) и делает только один рефреш', async () => {
-    useAuthStore.getState().login('Алексей', 'expired-token')
+    useAuthStore.getState().login('someId', 'Алексей', 'expired-token')
 
     const postSpy = vi.spyOn(axios, 'post').mockImplementationOnce(
       () =>
@@ -112,7 +112,7 @@ describe('apiClient interceptors', () => {
 
   it('очищает токен и редиректит на /login, если рефреш завершился ошибкой', async () => {
     const errorMessage = 'Refresh token expired'
-    useAuthStore.getState().login('Алексей', 'expired-token')
+    useAuthStore.getState().login('someId', 'Алексей', 'expired-token')
 
     vi.spyOn(axios, 'post').mockRejectedValueOnce(new Error(errorMessage))
 

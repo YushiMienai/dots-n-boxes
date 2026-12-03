@@ -1,4 +1,5 @@
 import {ReactNode} from 'react'
+import {GoogleAuthButton} from './googleAuth.tsx'
 
 interface IAuthLayout {
   children: ReactNode
@@ -12,6 +13,7 @@ export const AuthLayout = ({children, links}: IAuthLayout) => {
       <div className='card'>
         {children}
         {links ? <div className='linksContainer'>{links}</div> : <></>}
+        <GoogleAuthButton />
       </div>
     </div>
   )

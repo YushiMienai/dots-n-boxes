@@ -7,3 +7,4 @@ export {
   RoomResponse,
   RoomRequest
 } from './roomSchemas'
+export {googleAuthSchema, GoogleAuthInput} from './googleSchemas'

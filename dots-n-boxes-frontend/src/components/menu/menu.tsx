@@ -7,7 +7,7 @@ import {MenuMobile} from './menuMobile.tsx'
 import {SvgImage} from '../svgImage.tsx'
 
 export const Menu = () => {
-  const name = useAuthStore(state => state.name)
+  const {name} = useAuthStore()
   const currentRoomId = usePlayerStore(state => state.currentRoomId)
   const isInRoom = !!currentRoomId
   const logout = useLogout()

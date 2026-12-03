@@ -1,4 +1,4 @@
-import {EAccessLevel} from './enums'
+import {EAccessLevel} from '@types'
 
 export interface IRoomRequest {
   name: string,

@@ -13,7 +13,7 @@ export class JwtService {
       .setProtectedHeader({alg: 'HS256'})
       .setIssuedAt()
       .setExpirationTime(process.env.JWT_EXPIRES_IN || '15m')
-      .sign(JWT_SECRET_BYTES)  // ← из @constants, не свой
+      .sign(JWT_SECRET_BYTES)
   }
 
   async verifyAccessToken(token: string): Promise<JWTPayload> {

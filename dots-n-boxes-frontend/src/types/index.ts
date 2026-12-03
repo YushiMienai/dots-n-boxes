@@ -1,5 +1,5 @@
 export * from '../../../shared/types'
 export type {MoveResponse} from './game'
-export {DetectionMethod, EPlayerColor} from './enums'
+export {DetectionMethod, EPlayerColor, ELoginMethod} from './enums'
 export type {IRoomResponse, IRoomRequest} from './rooms'
 export type {MenuLinkProps, MenuButtonProps, MenuItemsProps, RenderLink, RenderButton} from './menu.ts'

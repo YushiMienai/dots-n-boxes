@@ -7,6 +7,12 @@ export class PlayerEntity implements IPlayer {
   @PrimaryGeneratedColumn('uuid')
   id: string
 
+  @Column({type: 'text', nullable: true})
+  google_id: string | null
+
+  @Column({type: 'text', nullable: true})
+  email: string | null
+
   @Column({type: 'varchar', length: 50})
   name: string
 

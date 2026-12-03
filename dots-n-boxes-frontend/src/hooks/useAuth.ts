@@ -4,24 +4,34 @@ import {authApi} from '@api'
 import {useAuthStore, usePlayerStore} from '@stores'
 import {IAuthResponse} from '@types'
 
-export const useLogin = () => {
+const useHandleSuccess = () => {
   const navigate = useNavigate()
   const loginStore = useAuthStore(state => state.login)
   const enterRoom = usePlayerStore(state => state.enterRoom)
 
-  return useMutation({
-    mutationFn: authApi.login,
-    onSuccess: (data) => {
-      loginStore(data.id, data.name, data.accessToken)
-      if (data.roomId) {
-        enterRoom(data.roomId)
-        navigate(`/rooms/${data.roomId}`)
-      } else {
-        navigate('/rooms')
-      }
-    },
-  })
+  return (data: IAuthResponse) => {
+    console.log(data)
+    loginStore(data.id, data.name, data.accessToken)
+    if (data.roomId) {
+      enterRoom(data.roomId)
+      navigate(`/rooms/${data.roomId}`)
+    } else {
+      navigate('/rooms')
+    }
+  }
 }
+
+export const useLogin = () =>
+  useMutation({
+    mutationFn: authApi.login,
+    onSuccess: useHandleSuccess(),
+  })
+
+export const useGoogleAuth = () =>
+  useMutation({
+    mutationFn: authApi.google,
+    onSuccess: useHandleSuccess()
+  })
 
 export const useRegister = () => {
   const navigate = useNavigate()

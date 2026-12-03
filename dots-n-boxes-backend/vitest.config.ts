@@ -21,7 +21,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    // constants.ts падает без JWT_SECRET — задаём фиктивное значение для тестов
     env: {
       JWT_SECRET: 'test-secret-do-not-use-in-production'
     },

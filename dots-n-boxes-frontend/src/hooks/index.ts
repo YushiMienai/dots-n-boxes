@@ -1,5 +1,5 @@
 export {useDevice} from './useDevice'
-export {useLogin, useRegister, useLogout, useRefreshToken} from './useAuth'
+export {useLogin, useRegister, useLogout, useRefreshToken, useGoogleAuth} from './useAuth'
 export {useRoomsList, useCreateRoom} from './useRooms'
 export {useEnterRoom, useLeaveRoom} from './usePlayer'
 export {useRoomSocket} from './useRoomSocket'

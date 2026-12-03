@@ -1,2 +1,2 @@
 export * from '../../../shared/types'
-export {IRefreshToken} from './auth'
+export {IRefreshToken, GooglePlayer} from './auth'

@@ -1,8 +1,8 @@
 import {FastifyInstance} from 'fastify'
 import {getCookie} from '@utils'
-import {PlayerService} from '@services'
+import {GoogleAuthService, PlayerService} from '@services'
 import {InvalidTokenError} from '@errors'
-import {AuthRequest, AuthResponse, authSchemas} from '@schemas'
+import {AuthRequest, AuthResponse, authSchemas, googleAuthSchema} from '@schemas'
 import {validate} from '@middleware'
 
 declare module 'fastify' {
@@ -12,7 +12,8 @@ declare module 'fastify' {
 }
 
 export async function authRoutes(fastify: FastifyInstance) {
-  const secureHeaderPart = process.env.NODE_ENV === 'development' ? '' : 'Secure; SameSite=None'
+  const googleAuthService = new GoogleAuthService()
+
   fastify.post<{Body: AuthRequest, Reply: AuthResponse}>('/register',
     {preHandler: validate(authSchemas.register.body, 'body')},
     async (request, reply): Promise<AuthResponse> => {
@@ -24,7 +25,7 @@ export async function authRoutes(fastify: FastifyInstance) {
       })
       reply.code(201)
       reply.header('Set-Cookie',
-        `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; ${secureHeaderPart}`
+        `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; Secure; SameSite=None`
       )
       return {id: player.id, name: player.name, accessToken}
     }
@@ -34,14 +35,14 @@ export async function authRoutes(fastify: FastifyInstance) {
     {preHandler: validate(authSchemas.login.body, 'body')},
     async (request, reply): Promise<AuthResponse> => {
       const {name, password} = request.body
-      const player = await fastify.authService.login({name, password})
+      const player = await fastify.authService.verifyCredentials({name, password})
       const {accessToken, refreshToken} = await fastify.tokenService.generate(player, {
         userAgent: request.headers['user-agent'],
         ipAddress: request.ip
       })
       const roomId = await fastify.playerService.getCurrentRoom(player.id)
       reply.header('Set-Cookie',
-        `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; ${secureHeaderPart}`
+        `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; Secure; SameSite=None`
       )
       return {id: player.id, name: player.name, accessToken, roomId}
     }
@@ -73,7 +74,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         throw new Error('No refresh token found')
       }
 
-      const player = await fastify.authService.getPlayer(foundToken.playerId)
+      const player = await fastify.playerService.getById(foundToken.playerId)
 
       if (!player) {
         throw new Error('No player found')
@@ -84,6 +85,36 @@ export async function authRoutes(fastify: FastifyInstance) {
       return {accessToken}
     }
   )
+
+  fastify.post('/google', async (request, reply) => {
+    const parsed = googleAuthSchema.safeParse(request.body)
+    if (!parsed.success) {
+      return reply.code(400).send({
+        error: 'Ошибка валидации',
+        details: parsed.error,
+      })
+    }
+
+    try {
+      const googleUser = await googleAuthService.verifyToken(parsed.data.token)
+      const player = await fastify.authService.registerWithGoogle(googleUser)
+      const {accessToken, refreshToken} = await fastify.tokenService.generate(player, {
+        userAgent: request.headers['user-agent'],
+        ipAddress: request.ip
+      })
+
+      reply.header('Set-Cookie',
+        `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; Secure; SameSite=None`
+      )
+
+      return reply.send({accessToken, ...player})
+    } catch (err) {
+      request.log.error(err, 'Ошибка авторизации через Google')
+      return reply.code(401).send({
+        error: 'Не удалось выполнить вход через Google',
+      })
+    }
+  })
 
   // Без схемы - только аутентификация
   /*fastify.get('/profile',

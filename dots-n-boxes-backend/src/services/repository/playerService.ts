@@ -3,16 +3,13 @@ import {PlayerEntity, RoomEntity} from '@entities'
 import {RoomFullError, RoomNotFound} from '@errors'
 
 export class PlayerService {
-  private playerRepository = AppDataSource.getRepository(PlayerEntity)
+  private playerRepo = AppDataSource.getRepository(PlayerEntity)
 
   async enterRoom(playerId: string, roomId: string): Promise<void> {
-    // Начинаем транзакцию
     await AppDataSource.transaction(async (manager) => {
-      // Получаем репозитории из менеджера транзакции
       const playerRepo = manager.getRepository(PlayerEntity)
       const roomRepo = manager.getRepository(RoomEntity)
 
-      // 1. Проверяем игрока с загрузкой комнаты
       const currentPlayer = await playerRepo.findOne({
         where: {id: playerId},
         relations: {gameRoom: true}  // 👈 загружаем комнату
@@ -22,26 +19,20 @@ export class PlayerService {
         throw new Error('Player is already in a room')
       }
 
-      // 2. Проверяем комнату с загрузкой игроков
       const room = await roomRepo.findOne({
         where: {id: roomId},
-        relations: {players: true}  // 👈 загружаем игроков для подсчета
+        relations: {players: true}
       })
 
       if (!room) {
         throw new RoomNotFound()
       }
 
-      // 3. Проверяем, не полная ли комната
       if (room.players.length >= room.maxPlayers) {
         throw new RoomFullError()
       }
 
-      // 4. Обновляем игрока
-      await playerRepo.update(playerId, {
-        gameRoom: room,
-        joinedAt: new Date()
-      })
+      await playerRepo.update(playerId, {gameRoom: room, joinedAt: new Date()})
     })
   }
 
@@ -65,7 +56,7 @@ export class PlayerService {
   }
 
   async getCurrentRoom(playerId: string): Promise<string | undefined> {
-    const player = await this.playerRepository.findOne({
+    const player = await this.playerRepo.findOne({
       where: {id: playerId},
       select: {gameRoomId: true}
     })
@@ -73,9 +64,17 @@ export class PlayerService {
   }
 
   async getPlayersInRoom(roomId: string): Promise<PlayerEntity[]> {
-    return this.playerRepository.find({
+    return this.playerRepo.find({
       where: {gameRoom: {id: roomId}},
       select: {id: true, name: true, isOnline: true}  // только нужные поля
     })
+  }
+
+  async getById(id: string | undefined): Promise<PlayerEntity | null> {
+    return await this.playerRepo.findOne({where: {id}})
+  }
+
+  async getByGoogleId(googleId: string): Promise<PlayerEntity | null> {
+    return await this.playerRepo.findOne({where: {google_id: googleId}})
   }
 }

@@ -14,3 +14,8 @@ export enum EPlayerColor {
   LIGHT_SEA_GREEN = '#20B2AA',
   BURLY_WOOD = '#DEB887'
 }
+
+export enum ELoginMethod {
+  LOGIN = 'login',
+  GOOGLE = 'google'
+}
