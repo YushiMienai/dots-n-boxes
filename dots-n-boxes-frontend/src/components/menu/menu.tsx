@@ -22,15 +22,24 @@ export const Menu = () => {
   }
 
   const menuItems = [
-    ...(isInRoom ? [{
+    (isInRoom ? {
       className: 'menu-btn-base menu-btn-leave',
       onClick: handleLeaveRoom,
       title: 'Покинуть',
       svgPath: LEAVE_ROOM
-    }] : []),
+    } : {
+      to: '/rooms',
+      title: 'Комнаты',
+      svgPath: LOGO
+    }),
     {
       to: '/profile',
       title: 'Профиль',
+      svgPath: PROFILE
+    },
+    {
+      to: '/friends',
+      title: 'Друзья',
       svgPath: PROFILE
     },
     {

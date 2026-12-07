@@ -109,8 +109,9 @@ apiClient.interceptors.response.use(
 
         // Сохраняем новый токен
         setAccessToken(accessToken)
-        socket.disconnect()
-        socket.connect()
+        if (!socket.connected) {
+          socket.connect()
+        }
 
         // Обновляем заголовок в оригинальном запросе
         if (originalRequest.headers) {

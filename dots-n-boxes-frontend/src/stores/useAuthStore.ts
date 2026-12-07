@@ -1,5 +1,6 @@
 import {create} from 'zustand'
 import {persist} from 'zustand/middleware'
+import {socket} from '@utils'
 
 interface IAuthState {
   id: string
@@ -27,8 +28,15 @@ export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
       ...initialAuthState,
-      login: (id: string, name: string, accessToken: string) => set({id, name, accessToken, isAuthenticated: true}),
-      logout: () => set(initialAuthState),
+      login: (id: string, name: string, accessToken: string) => {
+        set({id, name, accessToken, isAuthenticated: true})
+        socket.connect()
+      },
+      logout: () => {
+        console.log('socket.disconnect')
+        set(initialAuthState)
+        socket.disconnect()
+      },
       setAccessToken: (newToken: string) => set({accessToken: newToken})
     }),
     {

@@ -1,6 +1,7 @@
 import {AppDataSource} from '@database'
 import {PlayerEntity, RoomEntity} from '@entities'
 import {RoomFullError, RoomNotFound} from '@errors'
+import {ILike} from 'typeorm'
 
 export class PlayerService {
   private playerRepo = AppDataSource.getRepository(PlayerEntity)
@@ -12,7 +13,7 @@ export class PlayerService {
 
       const currentPlayer = await playerRepo.findOne({
         where: {id: playerId},
-        relations: {gameRoom: true}  // 👈 загружаем комнату
+        relations: {gameRoom: true}
       })
 
       if (currentPlayer?.gameRoom) {
@@ -65,8 +66,8 @@ export class PlayerService {
 
   async getPlayersInRoom(roomId: string): Promise<PlayerEntity[]> {
     return this.playerRepo.find({
-      where: {gameRoom: {id: roomId}},
-      select: {id: true, name: true, isOnline: true}  // только нужные поля
+      where: {gameRoomId: roomId},
+      select: {id: true, name: true}  // только нужные поля
     })
   }
 
@@ -76,5 +77,14 @@ export class PlayerService {
 
   async getByGoogleId(googleId: string): Promise<PlayerEntity | null> {
     return await this.playerRepo.findOne({where: {google_id: googleId}})
+  }
+
+  async getManyByName(name: string): Promise<PlayerEntity[] | []> {
+    const escapedName = name.trim().replace(/[%_\\]/g, '\\$&')
+    return await this.playerRepo.find({
+      where: {name: ILike(`%${escapedName}%`)},
+      select: {id: true, name: true},
+      take: 10
+    })
   }
 }

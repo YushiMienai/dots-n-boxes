@@ -26,6 +26,7 @@ export const API_CONFIG = {
         leave: '/player/room',
         current: '/player/room'
       },
+      findByName: (name: string) => `/player/search?name=${encodeURIComponent(name)}`,
       stats: '/player/stats'
     },
 
@@ -48,6 +49,16 @@ export const API_CONFIG = {
     // Игра
     game: {
       move: '/move'
+    },
+    // Друзья
+    friends: {
+      list: '/friends',
+      incomingRequests: '/friends/requests/incoming',
+      outgoingRequests: '/friends/requests/outgoing',
+      sendRequest: (playerId: string) => `/friends/requests/${playerId}`,
+      acceptRequest: (requestId: string) => `/friends/requests/${requestId}/accept`,
+      declineRequest: (requestId: string) => `/friends/requests/${requestId}`,
+      removeFriend: (friendId: string) => `/friends/${friendId}`
     }
   }
 }

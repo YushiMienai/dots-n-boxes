@@ -2,7 +2,16 @@ import Fastify, {FastifyError, FastifyInstance} from 'fastify'
 import cors from '@fastify/cors'
 import fastifyCookie from '@fastify/cookie'
 import {initializeDatabase} from '@database'
-import {authPlugin, gamePlugin, jwtPlugin, playerPlugin, routesPlugin, socketPlugin, tokenPlugin} from '@plugins'
+import {
+  authPlugin,
+  friendPlugin,
+  gamePlugin,
+  jwtPlugin, onlinePlugin,
+  playerPlugin,
+  routesPlugin,
+  socketPlugin,
+  tokenPlugin
+} from '@plugins'
 import {FRONTEND_URL} from '@constants'
 import {config} from './config'
 import {AppError} from '@errors'
@@ -30,6 +39,8 @@ export const createApp = async () => {
   await fastify.register(playerPlugin)
   await fastify.register(gamePlugin)
   await fastify.register(socketPlugin)
+  await fastify.register(onlinePlugin)
+  await fastify.register(friendPlugin)
   await fastify.register(routesPlugin)
 
   // Приводим доменные ошибки (AppError) к единому формату ответа.

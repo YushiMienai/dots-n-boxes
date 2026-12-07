@@ -1,53 +1,3 @@
-/* rooms.css */
-
-/* ===== КОНТЕЙНЕР СТРАНИЦЫ ===== */
-.rooms-page {
-    @apply min-h-screen bg-linear-to-br from-sky-50 to-indigo-100 pt-16;
-}
-
-/* ===== ОБЩИЙ КОНТЕЙНЕР КОНТЕНТА ===== */
-.rooms-container {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
-}
-
-/* ===== ШАПКА СТРАНИЦЫ (заголовок + кнопка) ===== */
-.rooms-header {
-    @apply flex items-center justify-between mb-6;
-}
-
-.rooms-header-content {
-    @apply flex flex-col;
-}
-
-.rooms-header-title {
-    @apply text-2xl font-bold text-gray-900;
-}
-
-.rooms-header-subtitle {
-    @apply text-sm text-gray-600 mt-1;
-}
-
-/* ===== ПУСТОЕ СОСТОЯНИЕ ===== */
-.rooms-empty {
-    @apply bg-white rounded-2xl shadow-xl p-12 text-center;
-}
-
-.rooms-empty-icon {
-    @apply bg-sky-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4;
-}
-
-.rooms-empty-icon-svg {
-    @apply w-8 h-8 text-white;
-}
-
-.rooms-empty-title {
-    @apply text-2xl font-bold text-gray-900 mb-2;
-}
-
-.rooms-empty-text {
-    @apply text-gray-600;
-}
-
 /* ===== СЕТКА КОМНАТ ===== */
 .rooms-grid {
     @apply grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3;
@@ -55,8 +5,7 @@
 
 /* ===== КАРТОЧКА КОМНАТЫ ===== */
 .room-card {
-    @apply flex flex-col bg-white rounded-2xl shadow-xl p-6
-    hover:shadow-lg transition-shadow border border-gray-100;
+    @apply flex flex-col p-6 hover:shadow-lg transition-shadow; /* В разметке используем вместе с .page-card */
 }
 
 .room-card-header {
@@ -91,7 +40,6 @@
     @apply text-gray-400;
 }
 
-/* Прогресс-бар заполнения */
 .room-card-progress {
     @apply w-full h-1.5 bg-gray-100 rounded-full overflow-hidden;
 }
@@ -100,12 +48,6 @@
     @apply h-full bg-sky-600 rounded-full transition-all;
 }
 
-/* Иконка «замок» у password-комнаты */
-.room-card-lock {
-    @apply text-gray-400;
-}
-
-/* Инпут пароля в карточке */
 .room-card-password {
     @apply px-3 py-2 text-sm mb-3;
 }

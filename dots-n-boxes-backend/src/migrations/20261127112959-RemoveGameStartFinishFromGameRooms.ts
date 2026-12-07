@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm'
+import {MigrationInterface, QueryRunner} from 'typeorm'
 
 export class RemoveGameStartFinishFromGameRooms20261127112959 implements MigrationInterface {
   name = 'RemoveGameStartFinishFromGameRooms20261127112959'

@@ -10,7 +10,6 @@ const useHandleSuccess = () => {
   const enterRoom = usePlayerStore(state => state.enterRoom)
 
   return (data: IAuthResponse) => {
-    console.log(data)
     loginStore(data.id, data.name, data.accessToken)
     if (data.roomId) {
       enterRoom(data.roomId)
@@ -68,19 +67,3 @@ export const useRefreshToken = () => {
     onError: logout
   })
 }
-
-/*
-export const useProfile = () => {
-  const token = useAuthStore(state => state.token)
-  const setPlayer = useAuthStore(state => state.setPlayer)
-
-  return useQuery({
-    queryKey: ['profile'],
-    queryFn: () => authApi.login(token!),
-    enabled: !!token, // Запрос только если есть токен
-    onSuccess: (data) => {
-      setUser = useAuthStore(state => state.setUser)(data.user)
-    },
-    staleTime: 5 * 60 * 1000, // 5 минут
-  })
-}*/

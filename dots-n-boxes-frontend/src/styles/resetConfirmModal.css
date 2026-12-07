@@ -1,7 +1,3 @@
-.modal-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4;
-}
-
 .modal-dialog {
     @apply w-full max-w-sm rounded-xl bg-white p-5 shadow-xl border border-slate-200 font-sans;
 }

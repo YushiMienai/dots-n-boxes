@@ -7,25 +7,22 @@ import typescript from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
 
 export default [
-  // Игнорируемые файлы и папки
+  // 1. Игнорируемые файлы и папки
   {
     ignores: [
-      'dist/',
-      'node_modules/',
-      'build/',
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/build/**',
+      '**/coverage/**',
       '*.config.js',
-      '*.config.ts',
-      'coverage/'
+      '*.config.ts'
     ]
   },
 
-  // Базовые настройки для всех JS/TS файлов (рекомендованные правила)
+  // 2. Базовые настройки для обычного JS
   {
-    files: ['**/*.{js,ts,tsx}'],
-    rules: {
-      ...js.configs.recommended.rules,
-      ...typescript.configs.recommended.rules
-    },
+    files: ['**/*.{js,jsx}'],
+    ...js.configs.recommended,
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -36,17 +33,21 @@ export default [
     }
   },
 
-  // Настройки для TypeScript файлов
+  // 3. Настройки для TypeScript файлов (TS/TSX)
   {
     files: ['**/*.{ts,tsx}'],
     plugins: {
       '@typescript-eslint': typescript,
-      react: reactPlugin,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh
+      react: reactPlugin
     },
     languageOptions: {
       parser: tsParser,
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        ...globals.node
+      },
       parserOptions: {
         ecmaFeatures: {
           jsx: true
@@ -54,6 +55,13 @@ export default [
       }
     },
     rules: {
+      // Перенесли рекомендованные правила TS сюда, где объявлен плагин
+      ...js.configs.recommended.rules,
+      ...typescript.configs.recommended.rules,
+
+      // Ваши правила
+      'quotes': ['warn', 'single', {avoidEscape: true}],
+      'jsx-quotes': ['warn', 'prefer-single'],
       '@typescript-eslint/no-unused-vars': 'warn',
       'no-unused-vars': 'off',
       'no-undef': 'off',
@@ -68,7 +76,6 @@ export default [
       'object-curly-spacing': ['warn', 'never'],
       'array-bracket-spacing': ['warn', 'never'],
       'space-before-blocks': 'warn',
-      'quotes': ['warn', 'single'],
       'object-curly-newline': ['warn', {'ImportDeclaration': {'minProperties': 8, 'multiline': true}}],
       'eol-last': ['warn', 'always'],
       'semi': ['warn', 'never'],
@@ -76,7 +83,7 @@ export default [
     }
   },
 
-  // Настройки для React (JSX/TSX)
+  // 4. Настройки для React (JSX/TSX)
   {
     files: ['**/*.{tsx,jsx}'],
     plugins: {
@@ -84,15 +91,12 @@ export default [
       'react-refresh': reactRefresh
     },
     rules: {
-      // React Hooks правила
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
-
-      // React Refresh для Vite
       'react-refresh/only-export-components': [
         'warn',
         {allowConstantExport: false}
-      ],
-    },
+      ]
+    }
   }
 ]

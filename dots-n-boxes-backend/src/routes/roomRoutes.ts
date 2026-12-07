@@ -10,6 +10,7 @@ import {
 } from '@schemas'
 import {validate} from '@middleware'
 import {RoomEntity} from '@entities'
+import {getOnlinePlayerIds} from '@utils'
 
 export async function roomRoutes(fastify: FastifyInstance) {
   const roomService = new RoomService()
@@ -17,7 +18,7 @@ export async function roomRoutes(fastify: FastifyInstance) {
 
   fastify.get<{Querystring: RoomSearch, Reply: RoomResponse[]}>('/rooms',
     {preHandler: validate(roomSchemas.getList.querystring, 'query')},
-    async (request): Promise<RoomResponse[]> => {
+    async (request) => {
       const rooms: RoomEntity[] = await roomService.getList(request.query)
       return rooms.map(room => roomResponseSchema.parse(room))
     })

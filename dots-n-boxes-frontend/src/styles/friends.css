@@ -1,0 +1,69 @@
+/* Внутренние отступы карточки — один в один как у .profile-card */
+.friends-card {
+    @apply p-6 sm:p-8;
+}
+
+/* Форма добавления друга в верхней части карточки (как .profile-summary) */
+.friends-add-form {
+    @apply flex flex-col sm:flex-row gap-3 pb-6 border-b border-gray-100;
+}
+
+/* Вкладки внутри карточки */
+.friends-tabs {
+    @apply flex gap-6 border-b border-gray-100 pt-2;
+}
+
+.friends-tab {
+    @apply flex items-center gap-2 py-3 text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-gray-900 transition-colors cursor-pointer -mb-px;
+}
+
+.friends-tab.is-active {
+    @apply text-sky-600 border-sky-600;
+}
+
+.friends-tab-badge {
+    @apply text-xs bg-sky-50 text-sky-600 border border-sky-100 px-2 py-0.5 rounded-full;
+}
+
+/* Список строк внутри карточки (как .profile-details) */
+.friends-list {
+    @apply divide-y divide-gray-100;
+}
+
+.friend-row {
+    @apply flex items-center justify-between gap-4 py-4;
+}
+
+.friend-info {
+    @apply flex items-center gap-4 min-w-0;
+}
+
+.friend-avatar {
+    @apply w-12 h-12 rounded-full bg-sky-600 text-white flex items-center justify-center text-lg font-semibold shrink-0;
+}
+
+.friend-name {
+    @apply font-semibold text-gray-900 truncate;
+}
+
+.friend-actions {
+    @apply flex items-center gap-3 shrink-0;
+}
+
+/* Пустое состояние внутри общей карточки */
+.friends-empty {
+    @apply py-12 text-center;
+}
+
+/* Стили для выпадающего списка */
+.friends-search-wrapper {
+    @apply relative flex-1;
+}
+
+.friends-search-dropdown {
+    @apply absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-gray-100 z-20 max-h-60 overflow-y-auto divide-y divide-gray-100;
+}
+
+.friends-search-item {
+    @apply flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors;
+}

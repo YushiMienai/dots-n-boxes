@@ -5,8 +5,8 @@ import {usePlayerStore} from '@stores'
 import {IRoomResponse} from '@types'
 
 
-export const useRoomsList = () => {
-  return useQuery<IRoomResponse[]>({
+export const useRoomsList = () =>
+  useQuery<IRoomResponse[]>({
     queryKey: ['rooms'],
     queryFn: () => roomApi.getList(),
     staleTime: 30000,
@@ -14,7 +14,6 @@ export const useRoomsList = () => {
     refetchOnWindowFocus: true,
     refetchOnReconnect: true
   })
-}
 
 export const useCreateRoom = () => {
   const navigate = useNavigate()

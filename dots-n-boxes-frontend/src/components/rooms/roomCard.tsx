@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {EAccessLevel, IRoomResponse} from '@types'
-import {LOCK, PLAYERS} from '@svg'
+import {PLAYERS} from '@svg'
 
 interface RoomCardProps {
   room: IRoomResponse
@@ -11,22 +11,14 @@ export const RoomCard = ({room, onClickEnter}: RoomCardProps) => {
   const [password, setPassword] = useState<string>('')
 
   const isRoomFull = room.currentPlayersCount >= room.maxPlayers
+  const isPasswordRequired = room.accessLevel === EAccessLevel.PASSWORD
 
-  const isEnterDisabled = (room: IRoomResponse) =>
-    isRoomFull ||
-    (room.accessLevel === EAccessLevel.PASSWORD && !password?.trim())
+  const isEnterDisabled = isRoomFull || isPasswordRequired && !password?.trim()
 
   return (
-    <div className='room-card'>
+    <div className='page-card room-card'>
       <div className='room-card-header'>
         <h3 className='room-card-title'>{room.name}</h3>
-        {room.accessLevel === EAccessLevel.PASSWORD && (
-          <span className='room-card-lock' title='Комната с паролем'>
-            <svg className='w-4 h-4' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
-              <path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d={LOCK} />
-            </svg>
-          </span>
-        )}
         <span className='room-card-badge'>
           {room.currentPlayersCount}/{room.maxPlayers}
         </span>
@@ -51,7 +43,7 @@ export const RoomCard = ({room, onClickEnter}: RoomCardProps) => {
         </div>
       </div>
 
-      {room.accessLevel === 'password' && (
+      {isPasswordRequired && (
         <input
           type='password'
           className='input room-card-password'
@@ -63,7 +55,7 @@ export const RoomCard = ({room, onClickEnter}: RoomCardProps) => {
 
       <button
         onClick={() => onClickEnter(room, password)}
-        disabled={isEnterDisabled(room)}
+        disabled={isEnterDisabled}
         className='btn-primary w-full py-2.5 px-4 text-sm mt-auto'
       >
         {isRoomFull ? 'Комната заполнена' : 'Присоединиться'}

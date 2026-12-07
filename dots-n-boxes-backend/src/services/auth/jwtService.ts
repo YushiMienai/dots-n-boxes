@@ -12,7 +12,7 @@ export class JwtService {
     return await new SignJWT({id: player.id, name: player.name})
       .setProtectedHeader({alg: 'HS256'})
       .setIssuedAt()
-      .setExpirationTime(process.env.JWT_EXPIRES_IN || '15m')
+      .setExpirationTime(process.env.JWT_EXPIRES_IN || '15s')
       .sign(JWT_SECRET_BYTES)
   }
 

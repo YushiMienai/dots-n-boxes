@@ -2,6 +2,7 @@ import {Server} from 'socket.io'
 import {FastifyInstance} from 'fastify'
 import {FRONTEND_URL} from '@constants'
 import {IPlayer} from '@types'
+import {styleText} from 'node:util'
 
 /**
  * Socket.IO: подписка на комнату и рассылка game-state.
@@ -31,7 +32,21 @@ export function setupSocket(fastify: FastifyInstance) {
   })
   const gameManager = fastify.gameManager
 
+  io.engine.on('connection_error', (err) => {
+    console.log(styleText('red', '❌ [Engine.IO Error]'), {
+      code: err.code,
+      message: err.message,
+      context: err.context
+    })
+  })
+
   io.use(async (socket, next) => {
+    const origin = socket.handshake.headers.origin   // откуда (домен: http://localhost:5173)
+    const referer = socket.handshake.headers.referer // конкретная страница (http://localhost:5173/friends)
+    const url = socket.handshake.url                 // путь самого сокет-запроса (/socket.io/?EIO=4...)
+
+    console.log('Socket handshake:', {origin, referer, url})
+
     try {
       const token = socket.handshake.auth?.token
       if (!token) return next(new Error('Authentication error'))
@@ -50,7 +65,12 @@ export function setupSocket(fastify: FastifyInstance) {
   })
 
   io.on('connection', (socket) => {
-    console.log('Player connected:', socket.id)
+    const {playerId, playerName} = socket.data
+    console.log(
+      styleText('green', '🟢 [CONNECT]'),
+      `${playerName} (${playerId}) | socket: ${socket.id} | всего в io: ${io.sockets.sockets.size}`
+    )
+    fastify.onlineService.setPlayerOnline(socket.data.playerId, socket.id, true)
 
     socket.on('join-room', async ({roomId}, callback) => {
       try {
@@ -98,11 +118,27 @@ export function setupSocket(fastify: FastifyInstance) {
       }
     })
 
-    socket.on('disconnect', async () => {
+    socket.on('disconnecting', (reason) => {
+      console.log(
+        styleText('yellow', '🟡 [DISCONNECTING]'),
+        `${playerName} | socket: ${socket.id} | причина: ${reason}`
+      )
+    })
+
+    socket.on('disconnect', async (reason) => {
+      console.log(
+        styleText('red', '🔴 [DISCONNECT]'),
+        `${playerName} | socket: ${socket.id} | причина: ${reason} | осталось в io: ${io.sockets.sockets.size}`
+      )
       const state = await gameManager.handleDisconnect(socket.id)
       if (state) {
         io.to(`room:${state.roomId}`).emit('game-state', state)
       }
+      fastify.onlineService.setPlayerOnline(socket.data.playerId, socket.id, false)
+    })
+
+    socket.on('error', (err) => {
+      console.log(styleText('red', '⚠️ [SOCKET ERROR]'), `${playerName} (${socket.id}):`, err)
     })
 
     socket.on('move', async ({roomId, lineId}, callback) => {

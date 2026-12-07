@@ -8,3 +8,4 @@ export {
   RoomRequest
 } from './roomSchemas'
 export {googleAuthSchema, GoogleAuthInput} from './googleSchemas'
+export {friendSchemas} from './friendSchemas'

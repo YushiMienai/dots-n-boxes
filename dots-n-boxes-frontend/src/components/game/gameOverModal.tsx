@@ -62,79 +62,79 @@ export const GameOverModal = (
         className={`score-chip ${isCardWinner ? 'is-winner' : ''}`}
         style={{'--player-color': color} as React.CSSProperties}
       >
-        <span className="score-chip-label">{label}</span>
-        <span className="score-chip-score">{score}</span>
-        <span className="score-chip-name">{player.name}</span>
+        <span className='score-chip-label'>{label}</span>
+        <span className='score-chip-score'>{score}</span>
+        <span className='score-chip-name'>{player.name}</span>
       </div>
     )
   }
 
   return (
-    <div className="modal-overlay">
+    <div className='modal-overlay'>
       <div
-        role="dialog"
-        aria-modal="true"
+        role='dialog'
+        aria-modal='true'
         aria-label={title}
         className={`modal-dialog game-over-dialog ${outcome}`}
       >
-        <div className="game-over-badge-wrap mx-auto mb-3">
+        <div className='game-over-badge-wrap mx-auto mb-3'>
           {decor.map((symbol, i) => (
             <span
               key={i}
-              aria-hidden="true"
+              aria-hidden='true'
               className={`game-over-confetti game-over-confetti--${i + 1}`}
             >
               {symbol}
             </span>
           ))}
 
-          <div className="game-over-badge" aria-hidden="true">{emoji}</div>
+          <div className='game-over-badge' aria-hidden='true'>{emoji}</div>
         </div>
 
-        <h2 className="game-over-title">{title}</h2>
+        <h2 className='game-over-title'>{title}</h2>
 
-        <div className="game-over-scores">
+        <div className='game-over-scores'>
           {card(me, 'Вы')}
           {card(rival, 'Соперник')}
         </div>
 
-        <div className="modal-actions game-over-actions">
+        <div className='modal-actions game-over-actions'>
           <button
-            type="button"
+            type='button'
             onClick={onClose}
-            className="modal-btn-decline"
+            className='modal-btn-decline'
           >
             Закрыть
           </button>
 
           <button
-            type="button"
+            type='button'
             onClick={onPlayAgain}
-            className="modal-btn-confirm game-over-btn-play"
+            className='modal-btn-confirm game-over-btn-play'
           >
             Ещё раз
           </button>
         </div>
 
         {isRematchRequested && (
-          <div className="game-over-rematch" role="group" aria-label="Запрос реванша">
-            <p className="game-over-rematch-title">Реванш?</p>
-            <p className="game-over-rematch-desc">
+          <div className='game-over-rematch' role='group' aria-label='Запрос реванша'>
+            <p className='game-over-rematch-title'>Реванш?</p>
+            <p className='game-over-rematch-desc'>
               <strong>{rematchRequesterName}</strong> предлагает начать партию заново.
               Весь текущий прогресс будет потерян.
             </p>
-            <div className="game-over-rematch-actions">
+            <div className='game-over-rematch-actions'>
               <button
-                type="button"
+                type='button'
                 onClick={onRematchDecline}
-                className="modal-btn-decline"
+                className='modal-btn-decline'
               >
                 Отказаться
               </button>
               <button
-                type="button"
+                type='button'
                 onClick={onRematchConfirm}
-                className="modal-btn-confirm"
+                className='modal-btn-confirm'
               >
                 Согласиться
               </button>

@@ -1,0 +1,43 @@
+.profile-card {
+    @apply p-6 sm:p-8; /* В разметке используем вместе с .page-card */
+}
+
+.profile-summary {
+    @apply flex items-center gap-4 pb-6 border-b border-gray-100;
+}
+
+.profile-avatar {
+    @apply w-16 h-16 rounded-full bg-sky-600 text-white flex items-center justify-center text-xl font-semibold;
+}
+
+.profile-name {
+    @apply text-xl font-semibold text-gray-900;
+}
+
+.profile-status {
+    @apply flex items-center gap-2 text-sm text-gray-500 mt-1;
+}
+
+.profile-status-dot {
+    @apply w-2 h-2 rounded-full bg-gray-400;
+}
+
+.profile-status-dot.is-online {
+    @apply bg-green-500;
+}
+
+.profile-details {
+    @apply divide-y divide-gray-100;
+}
+
+.profile-detail {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-1 py-4;
+}
+
+.profile-detail dt {
+    @apply text-sm text-gray-500;
+}
+
+.profile-detail dd {
+    @apply text-sm font-medium text-gray-900 break-all;
+}

@@ -1,5 +1,5 @@
 .modal-overlay {
-    @apply fixed inset-0 bg-black/50 flex items-center justify-center z-50
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4;
 }
 
 .modal-overlay > div {

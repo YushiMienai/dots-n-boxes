@@ -26,7 +26,14 @@ export const playerSchema = {
     response: {
       200: successBody
     }
+  },
+
+  search: {
+    querystring: z.object({
+      name: z.string().optional()
+    })
   }
 }
 
 export type PlayerResponse = z.infer<typeof playerBody>
+export type PlayerSearch = z.infer<typeof playerSchema.search.querystring>

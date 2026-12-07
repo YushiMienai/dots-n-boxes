@@ -3,9 +3,12 @@
 @import "./form.css";
 @import "./menu.css";
 @import "./main.css";
+@import "./page.css";
 @import "./rooms.css";
+@import "./profile.css";
 @import "./buttons.css";
 @import "./modals.css";
 @import "./game.css";
 @import "./resetConfirmModal.css";
 @import "./gameOverModal.css";
+@import "./friends.css";

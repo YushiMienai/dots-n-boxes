@@ -1,3 +1,5 @@
+import {IPlayer} from './game'
+
 export interface IAuthResponse {
   id: string
   name: string
@@ -12,4 +14,9 @@ export interface IAuthRequest {
 
 export interface IRegisterRequest extends IAuthRequest {
   confirmPassword: string
+}
+
+export interface IProfile extends IPlayer{
+  email?: string
+  joinedAt: Date
 }

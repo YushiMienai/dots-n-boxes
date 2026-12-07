@@ -22,11 +22,6 @@ export const authApi = {
 
   logout: () => authClient.delete(authEndpoints.logout),
 
-  /*getProfile: async (): Promise<IPlayer> => {
-    const {data} = await authClient.get<{player: IPlayer}>(API_CONFIG.endpoints.player.me)
-    return data as IPlayer
-  },*/
-
   refreshToken: async (): Promise<string> => {
     const {data} = await authClient.post<{accessToken: string}>(authEndpoints.refresh)
     return data.accessToken

@@ -1,9 +1,8 @@
 import {Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn} from 'typeorm'
 import {RoomEntity} from './room.entity'
-import {IPlayer} from '@types'
 
 @Entity('players')
-export class PlayerEntity implements IPlayer {
+export class PlayerEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string
 
@@ -18,9 +17,6 @@ export class PlayerEntity implements IPlayer {
 
   @Column({type: 'varchar', length: 100, select: false})
   password: string
-
-  @Column({type: 'boolean', default: true})
-  isOnline: boolean
 
   @ManyToOne(() => RoomEntity, room => room.players, {
     nullable: true,

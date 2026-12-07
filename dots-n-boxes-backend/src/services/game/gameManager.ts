@@ -22,7 +22,7 @@ export class GameManager {
    * соответствие «сокет ↔ игрок». В IGameState (и в players) socketId НЕ
    * хранится — клиенту это служебное поле не нужно.
    */
-  private socketToPlayer = new Map<string, { roomId: string; playerId: string }>()
+  private socketToPlayer = new Map<string, {roomId: string; playerId: string}>()
 
   constructor(private roomService: RoomService) {}
 

@@ -10,33 +10,33 @@ export const ResetConfirmModal = (
   if (!isOpen) return null
 
   return (
-    <div className="modal-overlay">
+    <div className='modal-overlay'>
       <div
-        role="dialog"
-        aria-modal="true"
-        className="modal-dialog"
+        role='dialog'
+        aria-modal='true'
+        className='modal-dialog'
       >
-        <h2 className="modal-title">
+        <h2 className='modal-title'>
           Сбросить игру?
         </h2>
 
-        <p className="modal-description">
+        <p className='modal-description'>
           <strong>{requesterName}</strong> предлагает начать партию заново. Весь текущий прогресс будет потерян.
         </p>
 
-        <div className="modal-actions">
+        <div className='modal-actions'>
           <button
-            type="button"
+            type='button'
             onClick={onDecline}
-            className="modal-btn-decline"
+            className='modal-btn-decline'
           >
             Отказаться
           </button>
 
           <button
-            type="button"
+            type='button'
             onClick={onConfirm}
-            className="modal-btn-confirm"
+            className='modal-btn-confirm'
           >
             Согласиться
           </button>

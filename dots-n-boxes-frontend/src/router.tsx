@@ -1,6 +1,6 @@
 import {createBrowserRouter, Navigate} from 'react-router-dom'
 import {ProtectedRoute} from '@components'
-import {Login, GameBoard, Register, RoomList} from '@pages'
+import {Login, GameBoard, Register, RoomList, Profile, Friends} from '@pages'
 import {App} from './App'
 
 export const router = createBrowserRouter([
@@ -15,7 +15,9 @@ export const router = createBrowserRouter([
     children: [
       {index: true, element: <Navigate to='/rooms' replace />},
       {path: 'rooms', element: <RoomList />},
-      {path: 'rooms/:id', element: <GameBoard />}
+      {path: 'rooms/:id', element: <GameBoard />},
+      {path: 'profile', element: <Profile />},
+      {path: 'friends', element: <Friends />}
     ]
   }
 ])

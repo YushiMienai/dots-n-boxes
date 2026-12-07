@@ -47,12 +47,12 @@ export const RoomList = () => {
   }
 
   return (
-    <div className='rooms-page'>
-      <div className='rooms-container'>
-        <div className='rooms-header'>
-          <div className='rooms-header-content'>
-            <h1 className='rooms-header-title'>Игровые комнаты</h1>
-            <p className='rooms-header-subtitle'>Присоединяйтесь к игре или создайте свою</p>
+    <div className='page'>
+      <div className='page-container'>
+        <div className='page-header'>
+          <div className='page-header-content'>
+            <h1 className='page-title'>Игровые комнаты</h1>
+            <p className='page-subtitle'>Присоединяйтесь к игре или создайте свою</p>
           </div>
 
           <button

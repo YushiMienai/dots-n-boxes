@@ -1,0 +1,55 @@
+.page {
+    @apply min-h-screen bg-linear-to-br from-sky-50 to-indigo-100;
+}
+
+.page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+}
+
+.page-title {
+    @apply text-2xl font-bold text-gray-900;
+}
+
+.page-subtitle {
+    @apply text-sm text-gray-600 mt-1;
+}
+
+/* ===== ШАПКА СТРАНИЦЫ ===== */
+.page-header {
+    @apply flex items-center justify-between mb-6;
+}
+
+.page-header-content {
+    @apply flex flex-col;
+}
+
+/* ===== БАЗОВАЯ КАРТОЧКА ===== */
+.page-card {
+    @apply bg-white rounded-2xl shadow-xl border border-gray-100;
+}
+
+/* ===== ПУСТОЕ СОСТОЯНИЕ СТРАНИЦЫ ===== */
+.page-empty {
+    @apply bg-white rounded-2xl shadow-xl border border-gray-100 p-12 text-center;
+}
+
+.page-empty-icon {
+    @apply bg-sky-600 text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4;
+}
+
+.page-empty-icon-svg {
+    @apply w-8 h-8;
+}
+
+.page-empty-title {
+    @apply text-2xl font-bold text-gray-900 mb-2;
+}
+
+.page-empty-text {
+    @apply text-gray-600;
+}
+
+/* ===== СИСТЕМНЫЕ СООБЩЕНИЯ ===== */
+.page-error {
+    @apply text-red-700;
+}

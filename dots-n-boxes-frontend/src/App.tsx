@@ -1,8 +1,20 @@
+import {useEffect} from 'react'
 import {Outlet} from 'react-router-dom'
 import {Toaster} from 'react-hot-toast'
 import {Menu} from '@components'
+import {useAuthStore} from '@stores'
+import {socket} from '@utils'
 
 export const App = () => {
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated)
+  useEffect(() => {
+    if (isAuthenticated) {
+      if (!socket.connected) socket.connect()
+    } else {
+      if (socket.connected) socket.disconnect()
+    }
+  }, [isAuthenticated])
+
   return (
     <>
       <Toaster
