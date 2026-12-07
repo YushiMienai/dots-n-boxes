@@ -32,6 +32,10 @@ export function setupSocket(fastify: FastifyInstance) {
   })
   const gameManager = fastify.gameManager
 
+  gameManager.setOnStateChange((roomId, state) => {
+    io.to(`room:${roomId}`).emit('game-state', state)
+  })
+
   io.engine.on('connection_error', (err) => {
     console.log(styleText('red', '❌ [Engine.IO Error]'), {
       code: err.code,
@@ -87,6 +91,7 @@ export function setupSocket(fastify: FastifyInstance) {
         socket.data.roomId = roomId
 
         // 3. Рассылаем ПОЛНОЕ состояние всем (включая себя)
+        console.log('emit game-state', state.roomName, state.gameType)
         io.to(`room:${roomId}`).emit('game-state', state)
 
         callback?.({success: true})

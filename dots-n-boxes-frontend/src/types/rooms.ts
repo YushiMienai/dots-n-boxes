@@ -1,4 +1,4 @@
-import {EAccessLevel} from '@types'
+import {EAccessLevel, EGameType} from '@types'
 
 export interface IRoomRequest {
   name: string,
@@ -6,6 +6,7 @@ export interface IRoomRequest {
   boardSize: number
   password?: string
   accessLevel: EAccessLevel
+  gameType: EGameType
 }
 
 export interface IRoomResponse {
@@ -16,4 +17,5 @@ export interface IRoomResponse {
   boardSize: number
   currentPlayersCount: number
   accessLevel: EAccessLevel
+  gameType: EGameType
 }

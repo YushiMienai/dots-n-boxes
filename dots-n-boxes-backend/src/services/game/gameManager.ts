@@ -1,8 +1,10 @@
-import {EGameStatus, ICell, IGameState, IPlayer, ILine} from '@types'
+import {EGameStatus, EGameType, ICell, IGameState, ILine, IPlayer} from '@types'
 import {BOARD_SIZE} from '@constants'
 import {RoomService} from '../repository/roomService'
 import {findClosedCells, isBorderLine} from '@utils'
-import {RoomNotFound, RoomFullError} from '@errors'
+import {RoomFullError, RoomNotFound} from '@errors'
+
+type StateChangeCallback = (roomId: string, state: IGameState) => void
 
 /**
  * Менеджер активных игр в памяти.
@@ -16,6 +18,8 @@ import {RoomNotFound, RoomFullError} from '@errors'
  */
 export class GameManager {
   private games = new Map<string, IGameState>()
+  private turnTimers = new Map<string, NodeJS.Timeout>()
+  private onStateChange?: StateChangeCallback
 
   /**
    * Индекс socketId → {roomId, playerId}. Единственное место, где живёт
@@ -24,7 +28,122 @@ export class GameManager {
    */
   private socketToPlayer = new Map<string, {roomId: string; playerId: string}>()
 
+  public setOnStateChange(callback: StateChangeCallback) {
+    this.onStateChange = callback
+  }
+
+  private clearTurnTimer(roomId: string) {
+    const timer = this.turnTimers.get(roomId)
+    if (timer) {
+      clearTimeout(timer)
+      this.turnTimers.delete(roomId)
+    }
+  }
+
+  private startTurnTimer(state: IGameState) {
+    this.clearTurnTimer(state.roomId)
+
+    // Таймер нужен только для BLITZ и только во время активной игры
+    if (state.gameType !== EGameType.BLITZ || state.status !== EGameStatus.IN_PROGRESS) {
+      return
+    }
+
+    const durationMs = state.turnDuration * 1000
+    state.turnDeadline = Date.now() + durationMs
+
+    const timer = setTimeout(() => {
+      this.handleTurnTimeout(state.roomId)
+    }, durationMs)
+
+    this.turnTimers.set(state.roomId, timer)
+  }
+
+  private handleTurnTimeout(roomId: string) {
+    const game = this.games.get(roomId) // или ваш способ получения стейта комнаты
+    if (!game || game.gameType !== EGameType.BLITZ || game.status !== EGameStatus.IN_PROGRESS) {
+      return
+    }
+
+    const currentPlayer = game.players[game.activePlayerIndex]
+    if (currentPlayer) {
+      // Увеличиваем счётчик пропусков
+      game.skippedTurns[currentPlayer.id] = (game.skippedTurns[currentPlayer.id] ?? 0) + 1
+
+      // Опционально: автопоражение после 3 пропусков подряд
+      if (game.skippedTurns[currentPlayer.id] >= 3) {
+        game.status = EGameStatus.FINISHED
+        game.turnDeadline = 0
+        const remainingPlayers = game.players.filter(p => p.id !== currentPlayer.id)
+        game.winnerId = this.resolveWinner(game.cells, remainingPlayers)
+        this.clearTurnTimer(roomId)
+        this.onStateChange?.(roomId, game)
+        return
+      }
+    }
+
+    // Передаём ход следующему игроку и запускаем таймер заново
+    game.activePlayerIndex = (game.activePlayerIndex + 1) % game.players.length
+    this.startTurnTimer(game)
+
+    // Рассылаем обновлённый стейт через Socket.IO
+    this.onStateChange?.(roomId, game)
+  }
+
   constructor(private roomService: RoomService) {}
+
+  private validateMove(roomId: string, lineId: string, socketId: string) {
+    const game = this.games.get(roomId)
+    if (!game) throw new Error('Game not found')
+    if (game.status !== EGameStatus.IN_PROGRESS) throw new Error('Not in progress')
+    if (game.gameType === EGameType.BLITZ && game.turnDeadline && Date.now() > game.turnDeadline) {
+      throw new Error('Время хода истекло')
+    }
+
+    const binding = this.socketToPlayer.get(socketId)
+    if (!binding || binding.roomId !== roomId) throw new Error('Player not in game')
+
+    const player = game.players.find(p => p.id === binding.playerId)
+    if (!player) throw new Error('Player not in game')
+    if (game.activePlayerIndex !== game.players.indexOf(player)) throw new Error('Not your turn')
+
+    const lines = lineId.startsWith('h-') ? game.horizontalLines : game.verticalLines
+    const line = lines.find(l => l.lineId === lineId)
+    if (!line) throw new Error('Line not found')
+    if (line.ownerId !== null) throw new Error('Line already drawn')
+
+    return {game, player, line}
+  }
+
+  private hasUnreachableLeader(game: IGameState): boolean {
+    if (game.players.length < 2) return false
+
+    const freeCells = game.cells.filter(c => c.ownerId === null).length
+    if (freeCells === 0) return true
+
+    // Считаем очки каждого игрока и сортируем по убыванию
+    const scores = game.players
+      .map(p => game.cells.filter(c => c.ownerId === p.id).length)
+      .sort((a, b) => b - a)
+
+    const leaderScore = scores[0]
+    const runnerUpScore = scores[1]
+
+    // Даже забрав все свободные клетки, второй игрок не догонит первого
+    return leaderScore > runnerUpScore + freeCells
+  }
+
+  private resolveWinner(cells: ICell[], candidates: IPlayer[]): string | null {
+    if (candidates.length === 0) return null
+
+    const scores = candidates.map(p => ({
+      id: p.id,
+      count: cells.filter(c => c.ownerId === p.id).length,
+    }))
+    const maxScore = Math.max(...scores.map(s => s.count))
+    const winners = scores.filter(s => s.count === maxScore)
+
+    return winners.length === 1 ? winners[0].id : null
+  }
 
   /**
    * Привязывает socketId к игроку. Заодно чистит прежнюю привязку
@@ -43,6 +162,7 @@ export class GameManager {
     roomName: string,
     maxPlayers: number,
     boardSize: number = BOARD_SIZE,
+    gameType: EGameType = EGameType.CLASSIC
   ): IGameState {
     const SYSTEM_ID = 'system'
     // Генерируем все линии
@@ -80,7 +200,7 @@ export class GameManager {
       }
     }
 
-    return {
+    const baseState = {
       roomId,
       roomName,
       players: [],
@@ -92,7 +212,22 @@ export class GameManager {
       verticalLines,
       status: EGameStatus.WAITING,
       winnerId: null,
-      resetVoteYes: 0
+      resetVoteYes: 0,
+    }
+
+    if (gameType === EGameType.BLITZ) {
+      return {
+        ...baseState,
+        gameType: EGameType.BLITZ,
+        turnDuration: 15,
+        turnDeadline: 0,
+        skippedTurns: {},
+      }
+    }
+
+    return {
+      ...baseState,
+      gameType: EGameType.CLASSIC,
     }
   }
 
@@ -116,7 +251,7 @@ export class GameManager {
       const room = await this.roomService.getRoom(roomId)
       if (!room) throw new RoomNotFound()
 
-      game = this.createInitialGameState(roomId, room.name, room.maxPlayers, room.boardSize)
+      game = this.createInitialGameState(roomId, room.name, room.maxPlayers, room.boardSize, room.gameType)
 
       // Засеваем игроков из БД (могли войти через HTTP до рестарта сервера).
       // isOnline = false — при join обновим статус.
@@ -130,6 +265,7 @@ export class GameManager {
         }))
         if (game.players.length >= game.maxPlayers) {
           game.status = EGameStatus.IN_PROGRESS
+          this.startTurnTimer(game)
         }
       }
 
@@ -156,8 +292,10 @@ export class GameManager {
 
     if (game.players.length === game.maxPlayers) {
       game.status = EGameStatus.IN_PROGRESS
+      this.startTurnTimer(game)
     }
 
+    console.log('handlePlayerJoin', game)
     return game
   }
 
@@ -193,10 +331,11 @@ export class GameManager {
     // Явный выход из идущей игры → комната возвращается в WAITING,
     // поле и счёт обнуляются (линии хранятся только в памяти).
     if (game.status === EGameStatus.IN_PROGRESS) {
-      const freshGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize)
+      const freshGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize, game.gameType)
       freshGame.players = game.players
       freshGame.activePlayerIndex = 0
       freshGame.status = EGameStatus.WAITING
+      this.clearTurnTimer(roomId)
       this.games.set(roomId, freshGame)
       return freshGame
     }
@@ -236,6 +375,7 @@ export class GameManager {
     const anyOnline = game.players.some(p => p.isOnline)
     if (!anyOnline) {
       this.games.delete(roomId)
+      this.clearTurnTimer(roomId)
       return null
     }
 
@@ -263,24 +403,7 @@ export class GameManager {
    * слишком большой для каждого хода (~75 КБ).
    */
   async handleMove(roomId: string, lineId: string, socketId: string): Promise<IGameState> {
-    const game = this.games.get(roomId)
-    if (!game) throw new Error('Game not found')
-    if (game.status !== EGameStatus.IN_PROGRESS) throw new Error('Not in progress')
-
-    const binding = this.socketToPlayer.get(socketId)
-    if (!binding || binding.roomId !== roomId) throw new Error('Player not in game')
-
-    const player = game.players.find(p => p.id === binding.playerId)
-    if (!player) throw new Error('Player not in game')
-    if (game.activePlayerIndex !== game.players.indexOf(player)) throw new Error('Not your turn')
-
-    // Проверка, что линия не проведена
-    const isHorizontal = lineId.startsWith('h-')
-    const lines = isHorizontal ? game.horizontalLines : game.verticalLines
-    const line = lines.find(l => l.lineId === lineId)
-
-    if (!line) throw new Error('Line not found')
-    if (line.ownerId !== null) throw new Error('Line already drawn')
+    const {game, player, line} = this.validateMove(roomId, lineId, socketId)
 
     // Добавляем
     line.ownerId = player.id
@@ -299,15 +422,13 @@ export class GameManager {
       .filter(l => !isBorderLine(l.lineId, game.boardSize))
       .every(l => l.ownerId !== null)
 
-    if (allInternalLinesDrawn) {
+    if (allInternalLinesDrawn || this.hasUnreachableLeader(game)) {
       game.status = EGameStatus.FINISHED
-      const scores = game.players.map(p => ({
-        id: p.id,
-        count: game.cells.filter(c => c.ownerId === p.id).length,
-      }))
-      const maxScore = Math.max(...scores.map(s => s.count))
-      const winners = scores.filter(s => s.count === maxScore)
-      game.winnerId = winners.length === 1 ? winners[0].id : null
+      if (game.gameType === EGameType.BLITZ) game.turnDeadline = 0
+      game.winnerId = this.resolveWinner(game.cells, game.players)
+      this.clearTurnTimer(roomId)
+    } else {
+      this.startTurnTimer(game)
     }
 
     return game
@@ -324,10 +445,11 @@ export class GameManager {
     }
 
     if (game.resetVoteYes === game.players.length - 1) {
-      const newGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize)
+      const newGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize, game.gameType)
       newGame.players = game.players
       newGame.status = EGameStatus.IN_PROGRESS
       this.games.set(roomId, newGame)
+      this.startTurnTimer(newGame)
       return newGame
     }
 

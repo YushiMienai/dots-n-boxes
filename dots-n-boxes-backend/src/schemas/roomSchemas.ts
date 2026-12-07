@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {EAccessLevel} from '@types'
+import {EAccessLevel, EGameType} from '@types'
 
 // ===== Базовые схемы =====
 
@@ -14,6 +14,7 @@ export const roomResponseSchema = z.object({
   accessLevel: z.string(),
   maxPlayers: z.number(),
   boardSize: z.number(),
+  gameType: z.string(),
   currentPlayersCount: z.number(),
   createdAt: z.date().transform(date => date.toISOString())
 })
@@ -43,6 +44,7 @@ const roomBody = z.object({
     .refine((v) => v === 5 || v === 10, {message: 'Размер поля должен быть 5 или 10'})
     .default(10),
   accessLevel: z.enum(EAccessLevel).default(EAccessLevel.PUBLIC),
+  gameType: z.enum(EGameType).default(EGameType.CLASSIC),
   password: z.string().max(100).nullish()
 }).superRefine((data, ctx) => {
   if (data.accessLevel === 'password') {
@@ -67,7 +69,8 @@ export const roomSchemas = {
       name: z.string().optional(),
       maxPlayers: z.number().min(2).max(4).optional(),
       boardSize: z.number().optional(),
-      accessLevel: z.string().optional()
+      accessLevel: z.string().optional(),
+      gameType: z.string().optional()
     }),
     response: {
       200: z.array(roomResponseSchema),

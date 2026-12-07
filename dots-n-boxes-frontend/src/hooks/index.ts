@@ -1,10 +1,10 @@
 export {useDevice} from './useDevice'
-export {useLogin, useRegister, useLogout, useRefreshToken, useGoogleAuth} from './useAuth'
-export {useRoomsList, useCreateRoom} from './useRooms'
-export {useEnterRoom, useLeaveRoom} from './usePlayer'
+export {useLogin, useRegister, useLogout, useRefreshToken, useGoogleAuth} from './query/useAuth'
+export {useRoomsList, useCreateRoom} from './query/useRooms'
+export {useEnterRoom, useLeaveRoom} from './query/usePlayer'
 export {useRoomSocket} from './useRoomSocket'
-export {useGameMoves} from './useGameMoves.ts'
-export {useProfile} from './useProfile'
+export {useGameMoves} from './useGameMoves'
+export {useProfile} from './query/useProfile'
 export {
   useFriendsList,
   useAcceptFriendRequest,
@@ -13,5 +13,6 @@ export {
   useOutgoingRequests,
   useSendFriendRequest,
   useRemoveFriend
-} from './friends'
-export {useSearchPlayers} from './useSearchPlayers'
+} from './query/friends'
+export {useSearchPlayers} from './query/useSearchPlayers'
+export {useTurnTimer} from './useTurnTimer'

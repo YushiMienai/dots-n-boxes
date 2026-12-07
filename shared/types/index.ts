@@ -1,5 +1,5 @@
 export type {IAuthResponse, IAuthRequest, IRegisterRequest, IProfile} from './auth'
-export {EGameStatus, EAccessLevel} from './enum'
+export {EGameStatus, EAccessLevel, EGameType} from './enum'
 export {EFriendshipStatus} from './social'
 export type {IFriendship, IFriendRequest, IPlayerSearch} from './social'
 export type {IPlayer, ICell, IGameState, ILine} from './game'

@@ -10,3 +10,8 @@ export enum EAccessLevel {
   FRIENDS_ONLY = 'friends_only',
   INVITE_ONLY = 'invite_only',
 }
+
+export enum EGameType {
+  CLASSIC = 'classic',
+  BLITZ = 'blitz',
+}

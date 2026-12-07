@@ -27,6 +27,7 @@ export async function roomRoutes(fastify: FastifyInstance) {
     {preHandler: validate(roomSchemas.getOne.params, 'params')},
     async (request): Promise<RoomResponse> => {
       const room = await roomService.getRoom(request.params.id)
+      console.log(roomResponseSchema.parse({...room, currentPlayersCount: room.players?.length ?? 0}))
       return roomResponseSchema.parse({...room, currentPlayersCount: room.players?.length ?? 0})
     })
 

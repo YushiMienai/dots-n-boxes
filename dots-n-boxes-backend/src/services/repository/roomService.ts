@@ -23,6 +23,7 @@ export class RoomService {
         'room.accessLevel',
         'room.maxPlayers',
         'room.boardSize',
+        'room.gameType',
         'room.createdAt',
       ])
       .addSelect('COUNT(player.id)', 'currentPlayersCount')
@@ -72,6 +73,7 @@ export class RoomService {
         accessLevel: true,
         maxPlayers: true,
         boardSize: true,
+        gameType: true,
         password: true
       },
     })

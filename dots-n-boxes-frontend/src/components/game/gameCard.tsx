@@ -1,6 +1,7 @@
-import {IGameState} from '@types'
-import {calculateScores, getPlayerColor} from '@utils'
 import {useMemo} from 'react'
+import {IGameState, EGameType} from '@types'
+import {calculateScores, getPlayerColor} from '@utils'
+import {useTurnTimer} from '@hooks'
 
 interface GameCardProps {
   roomId: string
@@ -10,6 +11,8 @@ interface GameCardProps {
 
 export const GameCard = ({gameState, reset}: GameCardProps) => {
   const scores = useMemo(() => calculateScores(gameState.cells), [gameState.cells])
+  const deadline = gameState.gameType === EGameType.BLITZ ? gameState.turnDeadline : null
+  const secondsLeft = useTurnTimer(deadline)
 
   return (
     <div className='game-card'>
@@ -43,6 +46,13 @@ export const GameCard = ({gameState, reset}: GameCardProps) => {
                   title={player.isOnline ? 'В сети' : 'Не в сети'}
                 />
               </div>
+
+              {/* Отображение таймера только у активного игрока */}
+              {isTurn && secondsLeft !== null && (
+                <div className={`player-timer ${secondsLeft <= 10 ? 'is-urgent' : ''}`}>
+                  00:{String(secondsLeft).padStart(2, '0')}
+                </div>
+              )}
 
               <div className='player-score'>
                 Счёт: <strong>{scores[player.id] ?? 0}</strong>

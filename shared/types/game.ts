@@ -1,4 +1,4 @@
-import {EGameStatus} from './enum'
+import {EGameStatus, EGameType} from './enum'
 
 export interface IPlayer {
   id: string
@@ -19,7 +19,7 @@ export interface ICell {
   ownerId: string | null
 }
 
-export interface IGameState {
+export interface IGameStateClassic {
   roomId: string
   roomName: string
   players: IPlayer[]
@@ -32,4 +32,14 @@ export interface IGameState {
   status?: EGameStatus
   winnerId?: string | null
   resetVoteYes: number
+  gameType: EGameType.CLASSIC
 }
+
+export interface IGameStateBlitz extends Omit<IGameStateClassic, 'gameType'> {
+  gameType: EGameType.BLITZ
+  turnDuration: number
+  turnDeadline: number
+  skippedTurns: Record<string, number>
+}
+
+export type IGameState = IGameStateClassic | IGameStateBlitz

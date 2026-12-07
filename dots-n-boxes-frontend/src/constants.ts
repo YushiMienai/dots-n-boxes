@@ -1,4 +1,4 @@
-import {EAccessLevel} from '@types'
+import {EAccessLevel, EGameType} from '@types'
 
 export const ACCESS_OPTIONS: {value: EAccessLevel; label: string; hint: string}[] = [
   {value: EAccessLevel.PUBLIC,       label: 'Публичная',             hint: 'Заходит кто угодно'},
@@ -12,4 +12,17 @@ export const PLAYER_COUNTS = [2, 3, 4]
 export const BOARD_SIZE_OPTIONS = [
   {value: 5, label: '5×5'},
   {value: 10, label: '10×10'}
+]
+
+export const GAME_TYPE_OPTIONS = [
+  {
+    value: EGameType.CLASSIC,
+    label: 'Классический',
+    hint: 'Игра без ограничения времени на ход',
+  },
+  {
+    value: EGameType.BLITZ,
+    label: 'Блиц (1 минута)',
+    hint: 'На каждый ход даётся ровно 60 секунд',
+  },
 ]

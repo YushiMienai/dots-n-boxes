@@ -1,7 +1,7 @@
 import {Entity, PrimaryGeneratedColumn, Column, OneToMany, OneToOne, CreateDateColumn} from 'typeorm'
 import {PlayerEntity} from './player.entity'
 import {GameStateEntity} from './gameState.entity'
-import {IGameState, IPlayer} from '@types'
+import {EAccessLevel, EGameType, IGameState, IPlayer} from '@types'
 
 @Entity('game_rooms')
 export class RoomEntity {
@@ -20,7 +20,10 @@ export class RoomEntity {
   @Column({type: 'int', default: 10})
   boardSize: number
 
-  @Column({type: 'text', default: 'public'})
+  @Column({type: 'text', default: EGameType.CLASSIC})
+  gameType: EGameType
+
+  @Column({type: 'text', default: EAccessLevel.PUBLIC})
   accessLevel: string
 
   @OneToMany(() => PlayerEntity, player => player.gameRoom)

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {useCreateRoom} from '@hooks'
-import {EAccessLevel, IRoomRequest} from '@types'
-import {ACCESS_OPTIONS, BOARD_SIZE_OPTIONS, PLAYER_COUNTS} from '@constants'
+import {EAccessLevel, EGameType, IRoomRequest} from '@types'
+import {ACCESS_OPTIONS, BOARD_SIZE_OPTIONS, GAME_TYPE_OPTIONS, PLAYER_COUNTS} from '@constants'
 import {getErrorMessage} from '@utils'
 
 interface CreateRoomModalProps {
@@ -14,7 +14,8 @@ const initialState: IRoomRequest = {
   maxPlayers: 2,
   boardSize: 10,
   accessLevel: EAccessLevel.PUBLIC,
-  password: undefined
+  password: undefined,
+  gameType: EGameType.CLASSIC
 }
 
 export const CreateRoomModal = ({isOpen, onClose}: CreateRoomModalProps) => {
@@ -112,6 +113,27 @@ export const CreateRoomModal = ({isOpen, onClose}: CreateRoomModalProps) => {
               ))}
             </select>
           </div>
+
+          {/* ... Название комнаты, Доступ, Пароль ... */}
+
+          <div>
+            <label>Режим игры</label>
+            <select
+              value={roomData.gameType}
+              onChange={(e) => setRoomData(prev => ({...prev, gameType: e.target.value as EGameType}))}
+              className='input'
+            >
+              {GAME_TYPE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <p className='text-xs text-gray-500 mt-1'>
+              {GAME_TYPE_OPTIONS.find(o => o.value === roomData.gameType)?.hint}
+            </p>
+          </div>
+
         </div>
 
         {isError && (
