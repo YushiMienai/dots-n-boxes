@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 import {useGameMoves, useRoomSocket} from '@hooks'
-import {GameCanvas, GameCard, GameOverModal, Loader, ResetConfirmModal} from '@components'
+import {GameCanvas, GameCard, GameOverModal, Loader, Page, ResetConfirmModal} from '@components'
 import {useAuthStore} from '@stores'
 
 export const GameBoard = () => {
@@ -35,7 +35,11 @@ export const GameBoard = () => {
   }
 
   return (
-    <div className='game-page'>
+    <Page
+      title='Матч'
+      subtitle={gameState.roomName}
+      className='gameboard-card'
+    >
       <GameCard
         roomId={roomId}
         gameState={gameState}
@@ -67,6 +71,6 @@ export const GameBoard = () => {
         onRematchConfirm={handleRematchConfirm}
         onRematchDecline={handleRematchDecline}
       />
-    </div>
+    </Page>
   )
 }

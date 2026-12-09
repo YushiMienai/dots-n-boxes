@@ -1,7 +1,8 @@
 import {AppDataSource} from '@database'
 import {RoomEntity} from '@entities'
 import {RoomNotFound} from '@errors'
-import {RoomRequest, RoomSearch} from '@schemas'
+import {RoomRequest, RoomSearch} from '@types'
+import {ILike} from 'typeorm'
 
 /**
  * Комната с посчитанным количеством игроков.
@@ -14,6 +15,7 @@ export class RoomService {
   private roomRepository = AppDataSource.getRepository(RoomEntity)
 
   async getList(params: RoomSearch): Promise<RoomWithCount[]> {
+    console.log(params)
     const qb = this.roomRepository
       .createQueryBuilder('room')
       .leftJoin('room.players', 'player')
@@ -31,7 +33,24 @@ export class RoomService {
       .orderBy('room.createdAt', 'DESC')
 
     if (params.name) {
-      qb.andWhere('room.name = :name', {name: params.name})
+      const escapedName = params.name.trim().replace(/[%_\\]/g, '\\$&')
+      qb.andWhere({name: ILike(`%${escapedName}%`)})
+    }
+
+    if (params.maxPlayers !== undefined) {
+      qb.andWhere({maxPlayers: params.maxPlayers})
+    }
+
+    if (params.boardSize !== undefined) {
+      qb.andWhere({boardSize: params.boardSize})
+    }
+
+    if (params.accessLevel !== undefined) {
+      qb.andWhere({accessLevel: params.accessLevel})
+    }
+
+    if (params.gameType !== undefined) {
+      qb.andWhere({gameType: params.gameType})
     }
 
     const {entities, raw} = await qb.getRawAndEntities()

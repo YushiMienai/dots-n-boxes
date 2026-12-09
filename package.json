@@ -15,6 +15,9 @@
     "preview:frontend": "cd dots-n-boxes-frontend && npm run preview",
     "install:all": "npm install && cd dots-n-boxes-backend && npm install && cd ../dots-n-boxes-frontend && npm install"
   },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
   "devDependencies": {
     "@eslint/js": "^9.39.3",
     "@typescript-eslint/eslint-plugin": "^8.56.1",

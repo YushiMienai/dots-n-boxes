@@ -1,4 +1,4 @@
-import {Loader} from '@components'
+import {Loader, Page} from '@components'
 import {useProfile} from '@hooks'
 import {getErrorMessage} from '@utils'
 
@@ -39,36 +39,32 @@ export const Profile = () => {
     : joinedAt.toLocaleDateString('ru-RU', {year: 'numeric', month: 'long', day: 'numeric'})
 
   return (
-    <div className='page'>
-      <div className='page-container'>
-        <header className='page-header'>
-          <h1 className='page-title'>Профиль</h1>
-          <p className='page-subtitle'>Информация о вашем аккаунте</p>
-        </header>
-
-        <section className='page-card profile-card' aria-label='Информация о профиле'>
-          <div className='profile-summary'>
-            <div>
-              <h2 className='profile-name'>{profile.name}</h2>
-              <p className='profile-status'>
-                <span className={`profile-status-dot${profile.isOnline ? ' is-online' : ''}`} />
-                {profile.isOnline ? 'Онлайн' : 'Не в сети'}
-              </p>
-            </div>
-          </div>
-
-          <dl className='profile-details'>
-            <div className='profile-detail'>
-              <dt>Email</dt>
-              <dd>{profile.email || 'Не указан'}</dd>
-            </div>
-            <div className='profile-detail'>
-              <dt>Дата регистрации</dt>
-              <dd>{joinedDate}</dd>
-            </div>
-          </dl>
-        </section>
+    <Page
+      title='Профиль'
+      subtitle='Информация о вашем аккаунте'
+      label='Информация о профиле'
+      className='profile-card'
+    >
+      <div className='profile-summary'>
+        <div>
+          <h2 className='profile-name'>{profile.name}</h2>
+          <p className='profile-status'>
+            <span className={`profile-status-dot${profile.isOnline ? ' is-online' : ''}`} />
+            {profile.isOnline ? 'Онлайн' : 'Не в сети'}
+          </p>
+        </div>
       </div>
-    </div>
+
+      <dl className='profile-details'>
+        <div className='profile-detail'>
+          <dt>Email</dt>
+          <dd>{profile.email || 'Не указан'}</dd>
+        </div>
+        <div className='profile-detail'>
+          <dt>Дата регистрации</dt>
+          <dd>{joinedDate}</dd>
+        </div>
+      </dl>
+    </Page>
   )
 }

@@ -1,30 +1,42 @@
-/* Для отключения скролла на мобильных при игре */
-.game-canvas-container {
-    @apply flex justify-center items-center min-h-[400px] touch-none;
+/* ===== ОСНОВНОЙ КОНТЕЙНЕР ИГРЫ ===== */
+.gameboard-card {
+    @apply mx-auto w-full max-w-4xl
+    rounded-3xl border border-amber-200/80 bg-white/90 p-4 sm:p-6 lg:p-8
+    shadow-xl shadow-amber-950/10 backdrop-blur-md
+    flex flex-col lg:flex-row items-center lg:items-stretch gap-6 lg:gap-8;
 }
 
-.game-card {
-    @apply bg-white border border-slate-200 rounded-xl p-4 max-w-[400px] font-sans;
+/* Левая (на десктопе) / Верхняя (на телефоне) панель информации */
+.game-sidebar {
+    @apply w-full lg:w-80 shrink-0 flex flex-col gap-4
+    bg-white/80 border border-slate-200/80 rounded-2xl p-4;
+}
+
+/* Правая / Нижняя зона с самим игровым полем */
+.gameboard-area {
+    @apply flex-1 w-full flex items-center justify-center
+    rounded-2xl bg-slate-50/70 border border-slate-200/60 p-4 sm:p-6 min-h-[300px];
 }
 
 .game-header {
-    @apply flex justify-between items-center mb-3 pb-2.5 border-b border-slate-100 text-sm text-slate-500;
+    @apply flex justify-between items-center pb-3 border-b border-slate-100;
 }
 
-.game-header strong {
-    @apply text-slate-900;
-}
-
+/* ===== СПИСОК ИГРОКОВ ===== */
 .players-list {
-    @apply flex flex-col gap-2;
+    @apply flex flex-col gap-2.5;
 }
 
 .player-item {
-    @apply flex justify-between items-center py-2.5 px-3 rounded-lg border-[1.5px] border-slate-200 transition-colors duration-200;
+    @apply flex flex-col gap-2 py-2.5 px-3 rounded-xl border-[1.5px] border-slate-200 bg-white transition-all duration-200;
+}
+
+.player-item-top {
+    @apply flex justify-between items-center gap-3;
 }
 
 .player-item.is-active {
-    @apply border-[var(--player-color)] bg-[color-mix(in_srgb,var(--player-color)_8%,white)];
+    @apply border-[var(--player-color)] bg-[color-mix(in_srgb,var(--player-color)_8%,white)] shadow-xs;
 }
 
 .player-item.is-offline {
@@ -32,19 +44,19 @@
 }
 
 .player-info {
-    @apply flex items-center gap-2;
+    @apply flex items-center gap-2 min-w-0;
 }
 
 .color-dot {
-    @apply w-3 h-3 rounded bg-[var(--player-color)] shrink-0;
+    @apply w-3 h-3 rounded-sm bg-[var(--player-color)] shrink-0;
 }
 
 .player-name {
-    @apply font-semibold text-[15px] text-slate-800;
+    @apply font-semibold text-sm text-slate-800 truncate;
 }
 
 .status-dot {
-    @apply w-[7px] h-[7px] rounded-full;
+    @apply w-2 h-2 rounded-full shrink-0;
 }
 
 .status-dot.online {
@@ -55,16 +67,39 @@
     @apply bg-red-500;
 }
 
+.player-timer {
+    @apply text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800;
+}
+
+.player-timer.is-urgent {
+    @apply bg-red-100 text-red-700 animate-pulse;
+}
+
 .player-score {
-    @apply text-sm text-slate-500;
+    @apply text-sm text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md;
 }
 
 .player-score strong {
-    @apply text-base text-slate-900;
+    @apply text-sm font-bold text-slate-900;
 }
 
+/* Полоска очков каждого игрока */
+.player-progress-track {
+    @apply h-1.5 w-full rounded-full bg-slate-100 overflow-hidden;
+}
+
+.player-progress-fill {
+    @apply h-full rounded-full transition-all duration-300;
+}
+
+/* ===== ОБЩИЙ ПРОГРЕСС ПАРТИИ ===== */
+.game-progress-box {
+    @apply rounded-xl bg-slate-50 border border-slate-200/70 p-3;
+}
+
+/* ===== КНОПКА СБРОСА ===== */
 .reset-btn {
-    @apply px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer;
+    @apply px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer shrink-0;
 }
 
 .reset-btn.is-confirm {

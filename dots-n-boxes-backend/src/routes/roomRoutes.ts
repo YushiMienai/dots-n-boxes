@@ -4,13 +4,11 @@ import {verifyJWT} from '@hooks'
 import {
   roomResponseSchema,
   roomSchemas,
-  RoomResponse,
-  RoomSearch,
-  RoomRequest
+  RoomResponse
 } from '@schemas'
+import {RoomSearch, RoomRequest} from '@types'
 import {validate} from '@middleware'
 import {RoomEntity} from '@entities'
-import {getOnlinePlayerIds} from '@utils'
 
 export async function roomRoutes(fastify: FastifyInstance) {
   const roomService = new RoomService()

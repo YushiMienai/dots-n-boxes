@@ -51,3 +51,66 @@
 .room-card-password {
     @apply px-3 py-2 text-sm mb-3;
 }
+
+/* ===== ТАБЛИЦА КОМНАТ ===== */
+.rooms-table-wrapper {
+    @apply w-full overflow-x-auto bg-white rounded-xl border border-gray-200 shadow-sm;
+}
+
+.rooms-table {
+    @apply w-full text-left border-collapse;
+}
+
+.rooms-table thead {
+    @apply bg-gray-50 border-b border-gray-200;
+}
+
+.rooms-table th {
+    @apply py-3.5 px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap;
+}
+
+.rooms-table-row {
+    @apply border-b border-gray-100 last:border-b-0 hover:bg-sky-50/40 transition-colors;
+}
+
+.rooms-table-cell {
+    @apply py-3.5 px-4 text-sm align-middle;
+}
+
+/* ===== ЭЛЕМЕНТЫ ВНУТРИ ТАБЛИЦЫ ===== */
+.rooms-table-players {
+    @apply flex items-center gap-3;
+}
+
+.rooms-table-actions {
+    @apply flex items-center justify-end gap-2;
+}
+
+.rooms-table-password {
+    @apply w-32 px-2.5 py-1.5 text-sm;
+}
+
+.room-badge {
+    @apply inline-flex items-center text-xs font-medium px-2.5 py-0.5 rounded-full border whitespace-nowrap;
+}
+
+.room-badge-public {
+    @apply text-emerald-700 bg-emerald-50 border-emerald-200;
+}
+
+.room-badge-restricted {
+    @apply text-amber-700 bg-amber-50 border-amber-200;
+}
+
+.room-badge-neutral {
+    @apply inline-flex items-center text-xs font-medium text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-100 whitespace-nowrap;
+}
+
+/* Шкала заполненности (переиспользована из карточек) */
+.room-card-progress {
+    @apply h-1.5 bg-gray-100 rounded-full overflow-hidden;
+}
+
+.room-card-progress-bar {
+    @apply h-full bg-sky-600 rounded-full transition-all;
+}
