@@ -1,9 +1,9 @@
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 import {playerApi} from '@api'
-import {IProfile} from '@types'
+import {Profile} from '@types'
 
 export const useProfile = () =>
-  useQuery<IProfile>({
+  useQuery<Profile>({
     queryKey: ['profile'],
     queryFn: playerApi.getMe,
     staleTime: 30000,

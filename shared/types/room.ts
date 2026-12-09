@@ -2,6 +2,17 @@ import {z} from 'zod'
 import {EAccessLevel, EGameType} from './enum' // ваши enum-ы из shared
 import {ROOM_LIMITS} from '../constants'
 
+export const roomResponseSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  accessLevel: z.enum(EAccessLevel),
+  maxPlayers: z.number(),
+  boardSize: z.number(),
+  gameType: z.enum(EGameType),
+  currentPlayersCount: z.number(),
+  createdAt: z.date().transform(date => date.toISOString())
+})
+
 // Схема для query-параметров поиска (единая для фронта и бэка)
 export const roomSearchSchema = z.object({
   name: z.string().optional(),
@@ -51,5 +62,6 @@ export const roomBodySchema = z
   })
 
 // Типы, автоматически выведенные из схем
+export type RoomResponse = z.infer<typeof roomResponseSchema>
 export type RoomSearch = z.infer<typeof roomSearchSchema>
 export type RoomRequest = z.infer<typeof roomBodySchema>

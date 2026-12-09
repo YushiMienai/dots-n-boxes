@@ -1,13 +1,13 @@
-import {ICell, IPlayer} from '@types'
+import {Cell, Player} from '@types'
 import {FREE_LINE, PLAYER_COLORS} from '@config'
 
-export const getPlayerColor = (ownerId: string | null, players: IPlayer[]): string => {
+export const getPlayerColor = (ownerId: string | null, players: Player[]): string => {
   if (!ownerId) return FREE_LINE
   const idx = players.findIndex(p => p.id === ownerId)
   return PLAYER_COLORS[idx] ?? FREE_LINE
 }
 
-export const calculateScores = (cells: ICell[]): Record<string, number> => {
+export const calculateScores = (cells: Cell[]): Record<string, number> => {
   const scores: Record<string, number> = {}
 
   for (const cell of cells) {

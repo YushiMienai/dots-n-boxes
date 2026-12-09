@@ -1,7 +1,7 @@
 - **Room** — игровая комната (БД `game_rooms`). Содержит `maxPlayers`, `boardSize` (5 или 10), `accessLevel`.
-- **IGameState** — состояние игры в памяти (`GameManager`). `players`, `boardSize`, `cells`, `lines`.
-- **IPlayer** — игрок из БД (`players`). `id`, `name`, `gameRoomId`.
-- **IPlayer** — игрок в игре (`IGameState.players`). Расширяет `IPlayer`: `socketId`, `isOnline`, `color`, `score`.
-- **GameManager** — менеджер активных игр в памяти. `Map<roomId, IGameState>`.
-- **`game-state`** — socket-событие с полным `IGameState`.
+- **GameState** — состояние игры в памяти (`GameManager`). `players`, `boardSize`, `cells`, `lines`.
+- **Player** — игрок из БД (`players`). `id`, `name`, `gameRoomId`.
+- **Player** — игрок в игре (`GameState.players`). Расширяет `Player`: `socketId`, `isOnline`, `color`, `score`.
+- **GameManager** — менеджер активных игр в памяти. `Map<roomId, GameState>`.
+- **`game-state`** — socket-событие с полным `GameState`.
 - **`player-joined`** — устаревшее, заменено на `game-state`.

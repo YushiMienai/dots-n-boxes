@@ -1,22 +1,11 @@
 import {z} from 'zod'
-import {roomBodySchema, roomSearchSchema} from '@types'
+import {roomBodySchema, roomResponseSchema, roomSearchSchema} from '@types'
 
 // ===== Базовые схемы =====
 
 const errorSchema = z.object({
   error: z.string(),
   message: z.string().optional()
-})
-
-export const roomResponseSchema = z.object({
-  id: z.uuid(),
-  name: z.string(),
-  accessLevel: z.string(),
-  maxPlayers: z.number(),
-  boardSize: z.number(),
-  gameType: z.string(),
-  currentPlayersCount: z.number(),
-  createdAt: z.date().transform(date => date.toISOString())
 })
 
 // ===== Общие схемы для ответов =====
@@ -86,9 +75,3 @@ export const roomSchemas = {
     }
   }
 }
-
-// ===== Типы =====
-
-export type RoomSearch = z.infer<typeof roomSchemas.getList.querystring>
-export type RoomResponse = z.infer<typeof roomResponseSchema>
-export type RoomParams = z.infer<typeof roomSchemas.getOne.params>

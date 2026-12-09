@@ -17,6 +17,6 @@
 |---|---|---|---|
 | join-room | client → server | {roomId} | Подписаться на комнату |
 | leave-room | client → server | — | Отписаться, выйти |
-| game-state | server → client | IGameState | Полное состояние |
+| game-state | server → client | GameState | Полное состояние |
 | move | client → server | {roomId, move} | Ход (позже) |
-| move-made | server → client | IMoveResult | Дельта хода (позже) |
+| move-made | server → client | MoveResult | Дельта хода (позже) |

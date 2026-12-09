@@ -1,7 +1,7 @@
 import {Server} from 'socket.io'
 import {FastifyInstance} from 'fastify'
 import {FRONTEND_URL} from '@constants'
-import {IPlayer} from '@types'
+import {Player} from '@types'
 import {styleText} from 'node:util'
 
 /**
@@ -80,7 +80,7 @@ export function setupSocket(fastify: FastifyInstance) {
       try {
         const playerId = socket.data.playerId
         const playerName = socket.data.playerName
-        const player: IPlayer = {id: playerId, name: playerName, isOnline: true}
+        const player: Player = {id: playerId, name: playerName, isOnline: true}
 
         // Сначала валидируем вход в GameManager (RoomFullError/RoomNotFound),
         // и только потом подписываем сокет на комнату. Иначе при ошибке
@@ -170,7 +170,7 @@ export function setupSocket(fastify: FastifyInstance) {
 
     socket.on('reset-answer', async ({roomId, answer}, callback) => {
       try {
-        const state = await gameManager.handleReset(roomId, answer)
+        const state = await gameManager.handleReset(roomId, answer, socket.data.playerId)
         io.to(`room:${roomId}`).emit('game-state', state)
         callback?.({success: true})
       } catch (err) {

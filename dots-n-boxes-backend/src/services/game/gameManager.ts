@@ -1,10 +1,10 @@
-import {EGameStatus, EGameType, ICell, IGameState, ILine, IPlayer} from '@types'
+import {EGameStatus, EGameType, Cell, GameState, Line, Player} from '@types'
 import {BOARD_SIZE} from '@constants'
 import {RoomService} from '../repository/roomService'
 import {findClosedCells, isBorderLine} from '@utils'
 import {RoomFullError, RoomNotFound} from '@errors'
 
-type StateChangeCallback = (roomId: string, state: IGameState) => void
+type StateChangeCallback = (roomId: string, state: GameState) => void
 
 /**
  * Менеджер активных игр в памяти.
@@ -13,17 +13,17 @@ type StateChangeCallback = (roomId: string, state: IGameState) => void
  * Не знает про io (рассылка — в socket.ts) и не пишет в БД
  * (кроме RoomService.getRoom для maxPlayers).
  *
- * Map<roomId, IGameState> — состояние теряется при рестарте сервера.
+ * Map<roomId, GameState> — состояние теряется при рестарте сервера.
  * Для восстановления — снапшоты в БД (game_states), пока не реализовано.
  */
 export class GameManager {
-  private games = new Map<string, IGameState>()
+  private games = new Map<string, GameState>()
   private turnTimers = new Map<string, NodeJS.Timeout>()
   private onStateChange?: StateChangeCallback
 
   /**
    * Индекс socketId → {roomId, playerId}. Единственное место, где живёт
-   * соответствие «сокет ↔ игрок». В IGameState (и в players) socketId НЕ
+   * соответствие «сокет ↔ игрок». В GameState (и в players) socketId НЕ
    * хранится — клиенту это служебное поле не нужно.
    */
   private socketToPlayer = new Map<string, {roomId: string; playerId: string}>()
@@ -40,7 +40,7 @@ export class GameManager {
     }
   }
 
-  private startTurnTimer(state: IGameState) {
+  private startTurnTimer(state: GameState) {
     this.clearTurnTimer(state.roomId)
 
     // Таймер нужен только для BLITZ и только во время активной игры
@@ -114,7 +114,7 @@ export class GameManager {
     return {game, player, line}
   }
 
-  private hasUnreachableLeader(game: IGameState): boolean {
+  private hasUnreachableLeader(game: GameState): boolean {
     if (game.players.length < 2) return false
 
     const freeCells = game.cells.filter(c => c.ownerId === null).length
@@ -132,7 +132,7 @@ export class GameManager {
     return leaderScore > runnerUpScore + freeCells
   }
 
-  private resolveWinner(cells: ICell[], candidates: IPlayer[]): string | null {
+  private resolveWinner(cells: Cell[], candidates: Player[]): string | null {
     if (candidates.length === 0) return null
 
     const scores = candidates.map(p => ({
@@ -163,17 +163,17 @@ export class GameManager {
     maxPlayers: number,
     boardSize: number = BOARD_SIZE,
     gameType: EGameType = EGameType.CLASSIC
-  ): IGameState {
+  ): GameState {
     const SYSTEM_ID = 'system'
     // Генерируем все линии
-    const horizontalLines: ILine[] = []
+    const horizontalLines: Line[] = []
     for (let row = 0; row <= boardSize; row++) {
       for (let col = 0; col < boardSize; col++) {
         horizontalLines.push({lineId: `h-${row}-${col}`, ownerId: [0, boardSize].includes(row) ? SYSTEM_ID : null})
       }
     }
 
-    const verticalLines: ILine[] = []
+    const verticalLines: Line[] = []
     for (let col = 0; col <= boardSize; col++) {
       for (let row = 0; row < boardSize; row++) {
         verticalLines.push({lineId: `v-${col}-${row}`, ownerId: [0, boardSize].includes(col) ? SYSTEM_ID : null})
@@ -181,7 +181,7 @@ export class GameManager {
     }
 
     // Генерируем клетки
-    const cells: ICell[] = []
+    const cells: Cell[] = []
     for (let row = 0; row < boardSize; row++) {
       for (let col = 0; col < boardSize; col++) {
         // Находим линии по их ID
@@ -212,7 +212,7 @@ export class GameManager {
       verticalLines,
       status: EGameStatus.WAITING,
       winnerId: null,
-      resetVoteYes: 0,
+      resetVoteYes: [],
     }
 
     if (gameType === EGameType.BLITZ) {
@@ -241,9 +241,9 @@ export class GameManager {
    * Бросает 'Room not found', если комнаты нет в БД.
    * Бросает 'Room is full', если в комнате maxPlayers игроков.
    *
-   * @returns актуальный IGameState (для рассылки через io.emit('game-state'))
+   * @returns актуальный GameState (для рассылки через io.emit('game-state'))
    */
-  async handlePlayerJoin(roomId: string, player: IPlayer, socketId: string): Promise<IGameState> {
+  async handlePlayerJoin(roomId: string, player: Player, socketId: string): Promise<GameState> {
     // добавить игрока в состояние игры
     let game = this.games.get(roomId)
 
@@ -286,7 +286,7 @@ export class GameManager {
       throw new RoomFullError()
     }
 
-    const newPlayer: IPlayer = {id: player.id, name: player.name, isOnline: true}
+    const newPlayer: Player = {id: player.id, name: player.name, isOnline: true}
     game.players.push(newPlayer)
     this.bindSocket(socketId, roomId, player.id)
 
@@ -309,9 +309,9 @@ export class GameManager {
    * Вызывается ТОЛЬКО после HTTP DELETE /player/room (БД уже
    * обнулена). GameManager не трогает БД.
    *
-   * @returns IGameState (для остальных) или null, если игра удалена
+   * @returns GameState (для остальных) или null, если игра удалена
    */
-  async handleLeaveRoom(socketId: string): Promise<IGameState | null> {
+  async handleLeaveRoom(socketId: string): Promise<GameState | null> {
     const binding = this.socketToPlayer.get(socketId)
     if (!binding) return null
 
@@ -354,9 +354,9 @@ export class GameManager {
    * (обычно не срабатывает при F5, потому что новый socket
    *  приходит раньше, чем старый disconnect — см. race condition).
    *
-   * @returns IGameState (для io.emit) или null, если сокет не в игре
+   * @returns GameState (для io.emit) или null, если сокет не в игре
    */
-  async handleDisconnect(socketId: string): Promise<IGameState | null> {
+  async handleDisconnect(socketId: string): Promise<GameState | null> {
     const binding = this.socketToPlayer.get(socketId)
     if (!binding) return null
 
@@ -382,7 +382,7 @@ export class GameManager {
     return game
   }
 
-  getState(roomId: string): IGameState | null {
+  getState(roomId: string): GameState | null {
     return this.games.get(roomId) ?? null
   }
 
@@ -402,7 +402,7 @@ export class GameManager {
    * io.emit('move-made', delta). НЕ полный game-state — 10×10
    * слишком большой для каждого хода (~75 КБ).
    */
-  async handleMove(roomId: string, lineId: string, socketId: string): Promise<IGameState> {
+  async handleMove(roomId: string, lineId: string, socketId: string): Promise<GameState> {
     const {game, player, line} = this.validateMove(roomId, lineId, socketId)
 
     // Добавляем
@@ -434,17 +434,17 @@ export class GameManager {
     return game
   }
 
-  async handleReset(roomId: string, answer: boolean) {
+  async handleReset(roomId: string, answer: boolean, playerId: string) {
     const game = this.games.get(roomId)
     if (!game) throw new Error('Game not found')
 
-    if (answer) game.resetVoteYes++
+    if (answer) game.resetVoteYes.push(playerId)
     else {
-      game.resetVoteYes = 0
+      game.resetVoteYes = []
       return game
     }
 
-    if (game.resetVoteYes === game.players.length - 1) {
+    if (game.resetVoteYes.length === game.players.length) {
       const newGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize, game.gameType)
       newGame.players = game.players
       newGame.status = EGameStatus.IN_PROGRESS

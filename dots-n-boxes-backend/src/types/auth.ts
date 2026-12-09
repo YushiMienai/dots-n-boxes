@@ -1,4 +1,4 @@
-export interface IRefreshToken {
+export type RefreshToken = {
   id: string
   playerId: string
   tokenHash: string
@@ -7,7 +7,7 @@ export interface IRefreshToken {
   isRevoked: boolean
 }
 
-export interface GooglePlayer {
+export type GooglePlayer = {
   googleId: string
   name: string
   email: string

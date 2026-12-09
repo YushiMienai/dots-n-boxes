@@ -48,10 +48,6 @@ export const Profile = () => {
       <div className='profile-summary'>
         <div>
           <h2 className='profile-name'>{profile.name}</h2>
-          <p className='profile-status'>
-            <span className={`profile-status-dot${profile.isOnline ? ' is-online' : ''}`} />
-            {profile.isOnline ? 'Онлайн' : 'Не в сети'}
-          </p>
         </div>
       </div>
 

@@ -28,7 +28,7 @@
     "socket.io": "^4.8.3",
     "typeorm": "^1.1.1",
     "typeorm-naming-strategy": "^3.0.0",
-    "zod": "^4.4.3",
+    "zod": "^4.6.7",
     "google-auth-library": "^11.3.4"
   },
   "devDependencies": {

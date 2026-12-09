@@ -1,16 +1,16 @@
 import {create} from 'zustand'
-import {IPlayer} from '@types'
+import {Player} from '@types'
 
-interface RoomState {
+type RoomState = {
   id: string
   name: string
   maxPlayers: number
-  players: IPlayer[]
+  players: Player[]
   isLoading: boolean
 }
 
-interface RoomActions {
-  addPlayer: (player: IPlayer) => void
+type RoomActions = {
+  addPlayer: (player: Player) => void
   removePlayer: (id: string) => void
   changeName: (name: string) => void
   setLoading: (loading: boolean) => void

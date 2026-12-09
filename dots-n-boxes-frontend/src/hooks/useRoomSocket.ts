@@ -2,12 +2,12 @@ import {useEffect, useState} from 'react'
 import {useParams, useNavigate} from 'react-router-dom'
 import {toast} from 'react-hot-toast'
 import {socket} from '@utils'
-import {IGameState} from '@types'
+import {GameState} from '@types'
 
 export const useRoomSocket = () => {
   const {id: roomId} = useParams<{id: string}>()
   const navigate = useNavigate()
-  const [gameState, setGameState] = useState<IGameState | null>(null)
+  const [gameState, setGameState] = useState<GameState | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [askResetConfirm, setAskResetConfirm] = useState(false)
 
@@ -15,7 +15,7 @@ export const useRoomSocket = () => {
     if (!roomId) return
 
     // 1. Подписка на game-state
-    const handleGameState = (state: IGameState) => {
+    const handleGameState = (state: GameState) => {
       setGameState(state)
       setIsLoading(false)
     }

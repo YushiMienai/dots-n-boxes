@@ -2,11 +2,11 @@ import {keepPreviousData, useMutation, useQuery} from '@tanstack/react-query'
 import {roomApi} from '@api'
 import {useNavigate} from 'react-router-dom'
 import {usePlayerStore} from '@stores'
-import {IRoomResponse, RoomSearch} from '@types'
+import {RoomResponse, RoomSearch} from '@types'
 
 
 export const useRoomsList = (filters: RoomSearch) =>
-  useQuery<IRoomResponse[]>({
+  useQuery<RoomResponse[]>({
     queryKey: ['rooms', filters],
     queryFn: () => roomApi.getList(filters),
     placeholderData: keepPreviousData,
@@ -22,7 +22,7 @@ export const useCreateRoom = () => {
 
   return useMutation({
     mutationFn: roomApi.createRoom,
-    onSuccess: (data: IRoomResponse) => {
+    onSuccess: (data: RoomResponse) => {
       enterRoom(data.id)
       navigate(`/rooms/${data.id}`)
     }

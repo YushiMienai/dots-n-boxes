@@ -1,7 +1,7 @@
 import {Entity, PrimaryGeneratedColumn, Column, OneToMany, OneToOne, CreateDateColumn} from 'typeorm'
 import {PlayerEntity} from './player.entity'
 import {GameStateEntity} from './gameState.entity'
-import {EAccessLevel, EGameType, IGameState, IPlayer} from '@types'
+import {EAccessLevel, EGameType, GameState, Player} from '@types'
 
 @Entity('game_rooms')
 export class RoomEntity {
@@ -27,10 +27,10 @@ export class RoomEntity {
   accessLevel: string
 
   @OneToMany(() => PlayerEntity, player => player.gameRoom)
-  players: IPlayer[]
+  players: Player[]
 
   @OneToOne(() => GameStateEntity, gameState => gameState.gameRoom)
-  gameState: IGameState
+  gameState: GameState
 
   @CreateDateColumn({type: 'timestamptz'})
   createdAt: Date

@@ -2,20 +2,20 @@ import {create} from 'zustand'
 import {persist} from 'zustand/middleware'
 import {socket} from '@utils'
 
-interface IAuthState {
+type AuthState = {
   id: string
   name: string
   accessToken: string
   isAuthenticated: boolean
 }
 
-interface IAuthActions {
+type AuthActions = {
   login: (id: string, name: string, accessToken: string) => void
   logout: () => void
   setAccessToken: (newToken: string) => void
 }
 
-type AuthStore = IAuthState & IAuthActions
+type AuthStore = AuthState & AuthActions
 
 const initialAuthState = {
   id: '',

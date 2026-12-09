@@ -22,7 +22,7 @@ export const GAME_TYPE_OPTIONS = [
   },
   {
     value: EGameType.BLITZ,
-    label: 'Блиц (1 минута)',
-    hint: 'На каждый ход даётся ровно 60 секунд',
+    label: 'Блиц (15 секунд)',
+    hint: 'На каждый ход даётся ровно 15 секунд',
   },
 ]

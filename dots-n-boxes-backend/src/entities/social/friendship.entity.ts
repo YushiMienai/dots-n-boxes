@@ -7,7 +7,7 @@ import {
   ManyToOne,
   JoinColumn
 } from 'typeorm'
-import {EFriendshipStatus, IFriendship} from '@types'
+import {EFriendshipStatus, Friendship} from '@types'
 import {PlayerEntity} from '../game/player.entity'
 
 /**
@@ -16,7 +16,7 @@ import {PlayerEntity} from '../game/player.entity'
  * Отклонённые/отменённые/удалённые связи удаляются строкой (без истории).
  */
 @Entity('friendships')
-export class FriendshipEntity implements IFriendship {
+export class FriendshipEntity implements Friendship {
   @PrimaryGeneratedColumn('uuid')
   id: string
 

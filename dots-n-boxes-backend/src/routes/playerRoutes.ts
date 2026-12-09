@@ -3,8 +3,7 @@ import {PlayerService, RoomService} from '@services'
 import {verifyJWT} from '@hooks'
 import {playerSchema} from '@schemas'
 import {validate} from '@middleware'
-import {EAccessLevel, IPlayerSearch} from '@types'
-import {PlayerSearch} from '../schemas/playerSchemas'
+import {EAccessLevel, PlayerSearch} from '@types'
 import {PlayerEntity} from '@entities'
 
 export async function playerRoutes(fastify: FastifyInstance) {
@@ -46,7 +45,8 @@ export async function playerRoutes(fastify: FastifyInstance) {
       playerService.getById(request.player.id)
   )
 
-  fastify.get<{Querystring: PlayerSearch, Reply: IPlayerSearch[] | null}>('/player/search',
+  // TODO Разобраться с Querystring
+  fastify.get<{Querystring: PlayerSearch, Reply: PlayerSearch[] | null}>('/player/search',
     {preHandler: validate(playerSchema.search.querystring, 'query')},
     async (request) => {
       if (!request.query.name) {

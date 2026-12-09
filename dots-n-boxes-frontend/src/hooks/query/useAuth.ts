@@ -2,14 +2,14 @@ import {useNavigate} from 'react-router-dom'
 import {useMutation} from '@tanstack/react-query'
 import {authApi} from '@api'
 import {useAuthStore, usePlayerStore} from '@stores'
-import {IAuthResponse} from '@types'
+import {AuthResponse} from '@types'
 
 const useHandleSuccess = () => {
   const navigate = useNavigate()
   const loginStore = useAuthStore(state => state.login)
   const enterRoom = usePlayerStore(state => state.enterRoom)
 
-  return (data: IAuthResponse) => {
+  return (data: AuthResponse) => {
     loginStore(data.id, data.name, data.accessToken)
     if (data.roomId) {
       enterRoom(data.roomId)
@@ -38,7 +38,7 @@ export const useRegister = () => {
 
   return useMutation({
     mutationFn: authApi.register,
-    onSuccess: (data: IAuthResponse) => {
+    onSuccess: (data: AuthResponse) => {
       loginStore(data.id, data.name, data.accessToken)
       navigate('/rooms')
     }

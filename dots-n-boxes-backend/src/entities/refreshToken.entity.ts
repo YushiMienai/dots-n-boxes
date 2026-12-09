@@ -1,9 +1,9 @@
 import {Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn} from 'typeorm'
-import {IRefreshToken} from '@types'
+import {RefreshToken} from '@types'
 import {PlayerEntity} from './game/player.entity'
 
 @Entity('refresh_tokens')
-export class RefreshTokenEntity implements IRefreshToken {
+export class RefreshTokenEntity implements RefreshToken {
   @PrimaryGeneratedColumn('increment')
     id: string
 

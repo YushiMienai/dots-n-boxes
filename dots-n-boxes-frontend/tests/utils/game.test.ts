@@ -1,16 +1,16 @@
 import {describe, it, expect} from 'vitest'
 import {getPlayerColor, calculateScores} from '@utils'
 import {FREE_LINE, PLAYER_COLORS} from '@config'
-import {ICell, ILine, IPlayer} from '@types'
+import {Cell, Line, Player} from '@types'
 
 // Моковые данные для тестов
-const mockPlayers: IPlayer[] = [
+const mockPlayers: Player[] = [
   {id: 'player-1', name: 'Анна', isOnline: true},
   {id: 'player-2', name: 'Борис', isOnline: false},
 ]
 
-const dummyLine: ILine = {lineId: 'h-0-0', ownerId: null}
-const createCell = (ownerId: string | null): ICell => ({
+const dummyLine: Line = {lineId: 'h-0-0', ownerId: null}
+const createCell = (ownerId: string | null): Cell => ({
   top: dummyLine,
   bottom: dummyLine,
   left: dummyLine,

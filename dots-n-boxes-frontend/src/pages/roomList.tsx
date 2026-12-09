@@ -4,7 +4,7 @@ import {useDebounce, useEnterRoom, useRoomsList} from '@hooks'
 import {Loader, RoomsEmpty, CreateRoomModal, RoomRow, RoomFilters, Page} from '@components'
 import {usePlayerStore} from '@stores'
 import {PLUS} from '@svg'
-import {EAccessLevel, EGameType, IRoomResponse, RoomSearch} from '@types'
+import {EAccessLevel, EGameType, RoomResponse, RoomSearch} from '@types'
 
 interface RoomSelectFilters {
   maxPlayers: string
@@ -68,7 +68,7 @@ export const RoomList = () => {
     return <Loader title='Загрузка комнат...' />
   }
 
-  const onClickEnter = (room: IRoomResponse, password?: string) => {
+  const onClickEnter = (room: RoomResponse, password?: string) => {
     if (room.currentPlayersCount >= room.maxPlayers) return
 
     if (room.accessLevel === EAccessLevel.PASSWORD) {

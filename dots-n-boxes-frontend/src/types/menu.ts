@@ -1,19 +1,19 @@
 import {JSX} from 'react'
 
-export interface MenuLinkProps {
+export type MenuLinkProps = {
   to: string,
   title: string,
   svgPath: string
 }
 
-export interface MenuButtonProps {
+export type MenuButtonProps = {
   onClick: () => void,
   className: string,
   title: string,
   svgPath: string
 }
 
-export interface MenuItemsProps {
+export type MenuItemsProps = {
   condition?: boolean
   className?: string
   onClick?: () => void

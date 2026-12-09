@@ -7,16 +7,11 @@ import {
   PlayerNotFoundForFriendship,
   SelfFriendshipError
 } from '@errors'
-import {EFriendshipStatus, IFriendRequest, IPlayer, IPlayerSearch} from '@types'
-import {isPlayerOnline} from '@utils'
-import {Server} from 'socket.io'
-import {OnlineService} from '../auth/onlineService'
+import {EFriendshipStatus, FriendPendingRequest, Player} from '@types'
 
 function canonical(a: string, b: string): [string, string] {
   return a < b ? [a, b] : [b, a]
 }
-
-type FriendPlayer = {id: string, name: string, isOnline: boolean}
 
 export class FriendshipService {
   private friendshipRepo = AppDataSource.getRepository(FriendshipEntity)
@@ -126,7 +121,7 @@ export class FriendshipService {
    * Список друзей: find по accepted, где я — одна из сторон,
    * с подгрузкой обеих сторон. Друга выбираем в JS.
    */
-  async listFriends(playerId: string): Promise<IPlayer[]> {
+  async listFriends(playerId: string): Promise<Player[]> {
     const rows = await this.friendshipRepo.find({
       where: [
         {userAId: playerId, status: EFriendshipStatus.ACCEPTED},
@@ -148,18 +143,18 @@ export class FriendshipService {
     return friends.sort((x, y) => x.name.localeCompare(y.name))
   }
 
-  async listIncomingRequests(playerId: string): Promise<IFriendRequest[]> {
+  async listIncomingRequests(playerId: string): Promise<FriendPendingRequest[]> {
     return this.listPending(playerId, 'incoming')
   }
 
-  async listOutgoingRequests(playerId: string): Promise<IFriendRequest[]> {
+  async listOutgoingRequests(playerId: string): Promise<FriendPendingRequest[]> {
     return this.listPending(playerId, 'outgoing')
   }
 
   private async listPending(
     playerId: string,
     direction: 'incoming' | 'outgoing'
-  ): Promise<IFriendRequest[]> {
+  ): Promise<FriendPendingRequest[]> {
     const where = direction === 'incoming'
       ? [
         {userAId: playerId, status: EFriendshipStatus.PENDING},
@@ -175,7 +170,7 @@ export class FriendshipService {
       order: {createdAt: 'DESC'}
     })
 
-    const requests: IFriendRequest[] = []
+    const requests: FriendPendingRequest[] = []
     for (const row of rows) {
       // Направление фильтруем в JS: find не умеет «requestedById <> playerId» без operator'а.
       if (direction === 'incoming' && row.requestedById === playerId) {

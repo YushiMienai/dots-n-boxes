@@ -1,9 +1,9 @@
-import {IGameState} from '@types'
+import {GameState} from '@types'
 import {calculateScores, getPlayerColor} from '@utils'
 
 interface GameOverModalProps {
   isOpen: boolean
-  gameState: IGameState
+  gameState: GameState
   currentPlayerId: string
   onPlayAgain: () => void
   onClose: () => void

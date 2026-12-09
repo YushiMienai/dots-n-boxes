@@ -1,9 +1,9 @@
-import {IGameState, ICell} from '@types'
+import {GameState, Cell} from '@types'
 
 export const findClosedCells = (
   lineId: string,
-  game: IGameState,
-): ICell[] => {
+  game: GameState,
+): Cell[] => {
   const closeCells = game.cells.filter(cell =>
     cell.left.lineId === lineId ||
     cell.top.lineId === lineId ||

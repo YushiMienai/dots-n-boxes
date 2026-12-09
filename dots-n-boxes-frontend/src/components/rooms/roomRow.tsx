@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { EAccessLevel, EGameType, IRoomResponse } from '@types'
+import {useState} from 'react'
+import {EAccessLevel, EGameType, RoomResponse} from '@types'
 
 interface RoomRowProps {
-  room: IRoomResponse
-  onClickEnter: (room: IRoomResponse, password?: string) => void
+  room: RoomResponse
+  onClickEnter: (room: RoomResponse, password?: string) => void
 }
 
 const GAME_TYPE_LABELS: Record<EGameType, string> = {
@@ -18,7 +18,7 @@ const ACCESS_LEVEL_LABELS: Record<EAccessLevel, string> = {
   [EAccessLevel.INVITE_ONLY]: 'По приглашению',
 }
 
-export const RoomRow = ({ room, onClickEnter }: RoomRowProps) => {
+export const RoomRow = ({room, onClickEnter}: RoomRowProps) => {
   const [password, setPassword] = useState<string>('')
 
   const isRoomFull = room.currentPlayersCount >= room.maxPlayers
@@ -60,7 +60,7 @@ export const RoomRow = ({ room, onClickEnter }: RoomRowProps) => {
             {room.currentPlayersCount} <span className='text-gray-400 font-normal'>/ {room.maxPlayers}</span>
           </span>
           <div className='room-card-progress w-20'>
-            <div className='room-card-progress-bar' style={{ width: `${fillPercentage}%` }} />
+            <div className='room-card-progress-bar' style={{width: `${fillPercentage}%`}} />
           </div>
         </div>
       </td>

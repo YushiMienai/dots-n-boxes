@@ -1,13 +1,13 @@
 import {Link} from 'react-router-dom'
 import {useRegister} from '@hooks'
-import {IRegisterRequest} from '@types'
+import {RegisterRequest} from '@types'
 import {AuthLayout, Form} from '@components'
 import {getErrorMessage} from '@utils'
 
 export const Register = () => {
   const regMutation = useRegister()
 
-  const onSubmit = (data: IRegisterRequest) => {
+  const onSubmit = (data: RegisterRequest) => {
     regMutation.mutate(data)
   }
 
@@ -22,7 +22,7 @@ export const Register = () => {
         </>
       }
     >
-      <Form<IRegisterRequest> title='Регистрация' onSubmit={onSubmit}>
+      <Form<RegisterRequest> title='Регистрация' onSubmit={onSubmit}>
         <Form.Input
           name='name'
           placeholder='Введите имя пользователя'

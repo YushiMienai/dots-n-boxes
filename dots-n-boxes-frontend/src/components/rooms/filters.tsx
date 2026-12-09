@@ -14,7 +14,6 @@ interface RoomFiltersProps {
   onSearchNameChange: (value: string) => void
   selectFilters: RoomSelectFilters
   onSelectFilterChange: (key: keyof RoomSelectFilters, value: string) => void
-  hasActiveFilters: boolean
   onReset: () => void
 }
 
@@ -31,7 +30,6 @@ export const RoomFilters = ({
   onSearchNameChange,
   selectFilters,
   onSelectFilterChange,
-  hasActiveFilters,
   onReset,
 }: RoomFiltersProps) => {
   return (

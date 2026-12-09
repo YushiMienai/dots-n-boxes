@@ -1,5 +1,5 @@
 import {Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn, ManyToOne} from 'typeorm'
-import {ILine, ICell, EGameStatus} from '@types'
+import {Line, Cell, EGameStatus} from '@types'
 import {PlayerEntity} from './player.entity'
 import {RoomEntity} from './room.entity'
 
@@ -9,13 +9,13 @@ export class GameStateEntity {
   id: string
 
   @Column({type: 'jsonb'})
-  horizontalLines: ILine[]
+  horizontalLines: Line[]
 
   @Column({type: 'jsonb'})
-  verticalLines: ILine[]
+  verticalLines: Line[]
 
   @Column({type: 'jsonb'})
-  cells: ICell[]
+  cells: Cell[]
 
   @Column({
     type: 'enum',

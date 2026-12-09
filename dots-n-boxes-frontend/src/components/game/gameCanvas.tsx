@@ -1,12 +1,12 @@
 import {useMemo} from 'react'
-import {Stage, Layer, Line, Rect} from 'react-konva'
-import {IGameState, ILine, IPlayer} from '@types'
+import {Stage, Layer, Line as KonvaLine, Rect} from 'react-konva'
+import {GameState, Line, Player} from '@types'
 import {BOARD_SIZE, CANVAS_PADDING, CELL_SIZE, EMPTY_CELL, FREE_LINE} from '@config'
 import {getPlayerColor} from '@utils'
 
 interface GameCanvasProps {
-  gameState: IGameState
-  currentPlayer: IPlayer
+  gameState: GameState
+  currentPlayer: Player
   onLineClick: (lineId: string) => void
   isMobile: boolean
 }
@@ -36,7 +36,7 @@ export const GameCanvas = ({gameState, onLineClick}: GameCanvasProps) => {
     )
   }), [gameState.cells, gameState.players, boardSize])
 
-  const renderLines = (lines: ILine[], isHorizontal: boolean) => lines.map(({lineId, ownerId}) => {
+  const renderLines = (lines: Line[], isHorizontal: boolean) => lines.map(({lineId, ownerId}) => {
     const [, a, b] = lineId.split('-')
     const row = isHorizontal ? +a : +b
     const col = isHorizontal ? +b : +a
@@ -50,7 +50,7 @@ export const GameCanvas = ({gameState, onLineClick}: GameCanvasProps) => {
       : [col * CELL_SIZE, row * CELL_SIZE, col * CELL_SIZE, (row + 1) * CELL_SIZE]
 
     return (
-      <Line
+      <KonvaLine
         key={lineId}
         points={points}
         stroke={color}

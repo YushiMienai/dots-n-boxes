@@ -1,45 +1,48 @@
 import {EGameStatus, EGameType} from './enum'
+import {z} from 'zod'
 
-export interface IPlayer {
-  id: string
-  name: string
-  isOnline: boolean
-}
+export const playerSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  isOnline: z.boolean(),
+})
 
-export interface ILine {
+export type Player = z.infer<typeof playerSchema>
+
+export type Line = {
   lineId: string
   ownerId: string | null
 }
 
-export interface ICell {
-  top: ILine
-  bottom: ILine
-  left: ILine
-  right: ILine
+export type Cell = {
+  top: Line
+  bottom: Line
+  left: Line
+  right: Line
   ownerId: string | null
 }
 
-export interface IGameStateClassic {
+export type GameStateClassic = {
   roomId: string
   roomName: string
-  players: IPlayer[]
+  players: Player[]
   maxPlayers: number
   boardSize: number
   activePlayerIndex: number
-  cells: ICell[]
-  horizontalLines: ILine[]
-  verticalLines: ILine[]
+  cells: Cell[]
+  horizontalLines: Line[]
+  verticalLines: Line[]
   status?: EGameStatus
   winnerId?: string | null
-  resetVoteYes: number
+  resetVoteYes: string[]
   gameType: EGameType.CLASSIC
 }
 
-export interface IGameStateBlitz extends Omit<IGameStateClassic, 'gameType'> {
+export type GameStateBlitz = Omit<GameStateClassic, 'gameType'> & {
   gameType: EGameType.BLITZ
   turnDuration: number
   turnDeadline: number
   skippedTurns: Record<string, number>
 }
 
-export type IGameState = IGameStateClassic | IGameStateBlitz
+export type GameState = GameStateClassic | GameStateBlitz

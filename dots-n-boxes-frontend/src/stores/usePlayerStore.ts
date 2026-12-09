@@ -1,13 +1,13 @@
 import {create} from 'zustand'
 import {persist} from 'zustand/middleware'
 
-interface PlayerState {
+type PlayerState = {
   id: string
   name: string
   currentRoomId: string
 }
 
-interface PlayerActions {
+type PlayerActions = {
   update: (id: string, name: string) => void
   enterRoom: (roomId: string, password?: string) => void
   leaveRoom: () => void

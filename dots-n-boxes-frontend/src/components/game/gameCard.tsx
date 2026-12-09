@@ -1,21 +1,21 @@
-import { useMemo } from 'react'
-import { IGameState, EGameType } from '@types'
-import { calculateScores, getPlayerColor } from '@utils'
-import { useTurnTimer } from '@hooks'
+import {useMemo} from 'react'
+import {GameState, EGameType} from '@types'
+import {calculateScores, getPlayerColor} from '@utils'
+import {useTurnTimer} from '@hooks'
 
 interface GameCardProps {
   roomId: string
-  gameState: IGameState
+  gameState: GameState
   reset: () => void
 }
 
-export const GameCard = ({ gameState, reset }: GameCardProps) => {
+export const GameCard = ({gameState, reset}: GameCardProps) => {
   const scores = useMemo(() => calculateScores(gameState.cells), [gameState.cells])
   const deadline = gameState.gameType === EGameType.BLITZ ? gameState.turnDeadline : null
   const secondsLeft = useTurnTimer(deadline)
 
   // Подсчёт общего прогресса поля
-  // Общее количество клеток (cells — одномерный массив ICell[])
+  // Общее количество клеток (cells — одномерный массив Cell[])
   const totalCells = gameState.cells?.length ?? 0
 
   const capturedCells = useMemo(() => {
@@ -55,7 +55,7 @@ export const GameCard = ({ gameState, reset }: GameCardProps) => {
             <div
               key={player.id}
               className={`player-item ${isTurn ? 'is-active' : ''} ${!player.isOnline ? 'is-offline' : ''}`}
-              style={{ '--player-color': playerColor } as React.CSSProperties}
+              style={{'--player-color': playerColor} as React.CSSProperties}
             >
               <div className='player-item-top'>
                 <div className='player-info'>
@@ -84,7 +84,7 @@ export const GameCard = ({ gameState, reset }: GameCardProps) => {
               <div className='player-progress-track'>
                 <div
                   className='player-progress-fill'
-                  style={{ width: `${scorePercent}%`, backgroundColor: playerColor }}
+                  style={{width: `${scorePercent}%`, backgroundColor: playerColor}}
                 />
               </div>
             </div>
@@ -103,7 +103,7 @@ export const GameCard = ({ gameState, reset }: GameCardProps) => {
         <div className='h-2 w-full rounded-full bg-slate-100 overflow-hidden'>
           <div
             className='h-full rounded-full bg-amber-500 transition-all duration-300'
-            style={{ width: `${boardProgressPercent}%` }}
+            style={{width: `${boardProgressPercent}%`}}
           />
         </div>
       </div>

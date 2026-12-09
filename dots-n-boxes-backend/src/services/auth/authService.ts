@@ -1,14 +1,14 @@
 import {Repository} from 'typeorm'
 import {PlayerEntity} from '@entities'
 import {UserExistsError, InvalidCredentialsError} from '@errors'
-import {GooglePlayer, IAuthRequest} from '@types'
+import {GooglePlayer, AuthRequest} from '@types'
 import {comparePasswords, generateRandomPassword, getHashedPassword} from '@utils'
 
 
 export class AuthService {
   constructor(private playerRepo: Repository<PlayerEntity>) {}
 
-  async register(data: IAuthRequest): Promise<PlayerEntity> {
+  async register(data: AuthRequest): Promise<PlayerEntity> {
     const player = await this.playerRepo.findOne({
       where: [{name: data.name}]
     })
@@ -44,7 +44,7 @@ export class AuthService {
     })
   }
 
-  async verifyCredentials(data: IAuthRequest): Promise<PlayerEntity> {
+  async verifyCredentials(data: AuthRequest): Promise<PlayerEntity> {
     const player = await this.playerRepo.findOne({
       where: {name: data.name},
       select: {id: true, name: true, password: true}

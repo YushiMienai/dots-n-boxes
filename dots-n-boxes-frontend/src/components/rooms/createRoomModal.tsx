@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useCreateRoom} from '@hooks'
-import {EAccessLevel, EGameType, IRoomRequest} from '@types'
+import {EAccessLevel, EGameType, RoomRequest} from '@types'
 import {ACCESS_OPTIONS, BOARD_SIZE_OPTIONS, GAME_TYPE_OPTIONS, PLAYER_COUNTS} from '@constants'
 import {getErrorMessage} from '@utils'
 
@@ -9,7 +9,7 @@ interface CreateRoomModalProps {
   onClose: () => void
 }
 
-const initialState: IRoomRequest = {
+const initialState: RoomRequest = {
   name: '',
   maxPlayers: 2,
   boardSize: 10,
@@ -19,11 +19,11 @@ const initialState: IRoomRequest = {
 }
 
 export const CreateRoomModal = ({isOpen, onClose}: CreateRoomModalProps) => {
-  const [roomData, setRoomData] = useState<IRoomRequest>(initialState)
+  const [roomData, setRoomData] = useState<RoomRequest>(initialState)
   const {mutate, error, isError} = useCreateRoom()
 
   const handleCreate = () => {
-    const payload: IRoomRequest = roomData.accessLevel === EAccessLevel.PASSWORD ? roomData : {...roomData, password: undefined}
+    const payload: RoomRequest = roomData.accessLevel === EAccessLevel.PASSWORD ? roomData : {...roomData, password: undefined}
     mutate(payload)
     onClose()
     setRoomData(initialState)
@@ -80,7 +80,7 @@ export const CreateRoomModal = ({isOpen, onClose}: CreateRoomModalProps) => {
               <label>Пароль</label>
               <input
                 type='password'
-                value={roomData.password}
+                value={roomData.password || ''}
                 onChange={(e) => setRoomData(prev => ({...prev, password: e.target.value}))}
                 placeholder='Введите пароль комнаты'
                 className='input'

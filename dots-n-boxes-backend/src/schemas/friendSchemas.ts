@@ -1,30 +1,15 @@
 import {z} from 'zod'
+import {friendRequestSchema, playerSchema} from '@types'
 
 const successBody = z.object({
   success: z.boolean(),
   message: z.string()
 })
 
-const friendSchema = z.object({
-  id: z.uuid(),
-  name: z.string(),
-  isOnline: z.boolean()
-})
-
-const friendRequestSchema = z.object({
-  id: z.uuid(),
-  player: z.object({
-    id: z.uuid(),
-    name: z.string(),
-    isOnline: z.boolean()
-  }),
-  createdAt: z.coerce.date()
-})
-
 export const friendSchemas = {
   list: {
     response: {
-      200: z.array(friendSchema)
+      200: z.array(playerSchema)
     }
   },
 

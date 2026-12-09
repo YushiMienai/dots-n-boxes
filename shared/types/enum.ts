@@ -15,3 +15,8 @@ export enum EGameType {
   CLASSIC = 'classic',
   BLITZ = 'blitz',
 }
+
+export enum EFriendshipStatus {
+  PENDING = 'pending',
+  ACCEPTED = 'accepted',
+}

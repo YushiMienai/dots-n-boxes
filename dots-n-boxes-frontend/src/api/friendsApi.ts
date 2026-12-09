@@ -1,4 +1,4 @@
-import {IFriendRequest, IPlayer} from '@types'
+import {FriendRequest, Player} from '@types'
 import {API_CONFIG} from '@config'
 import {apiClient} from './apiClient'
 
@@ -10,18 +10,18 @@ interface ActionResponse {
 const friendsEndpoints = API_CONFIG.endpoints.friends
 
 export const friendsApi = {
-  getList: async (): Promise<IPlayer[]> => {
-    const {data} = await apiClient.get<IPlayer[]>(friendsEndpoints.list)
+  getList: async (): Promise<Player[]> => {
+    const {data} = await apiClient.get<Player[]>(friendsEndpoints.list)
     return data
   },
 
-  getIncomingRequests: async (): Promise<IFriendRequest[]> => {
-    const {data} = await apiClient.get<IFriendRequest[]>(friendsEndpoints.incomingRequests)
+  getIncomingRequests: async (): Promise<FriendRequest[]> => {
+    const {data} = await apiClient.get<FriendRequest[]>(friendsEndpoints.incomingRequests)
     return data
   },
 
-  getOutgoingRequests: async (): Promise<IFriendRequest[]> => {
-    const {data} = await apiClient.get<IFriendRequest[]>(friendsEndpoints.outgoingRequests)
+  getOutgoingRequests: async (): Promise<FriendRequest[]> => {
+    const {data} = await apiClient.get<FriendRequest[]>(friendsEndpoints.outgoingRequests)
     return data
   },
 

@@ -1,12 +1,8 @@
 import {FastifyInstance} from 'fastify'
 import {RoomService} from '@services'
 import {verifyJWT} from '@hooks'
-import {
-  roomResponseSchema,
-  roomSchemas,
-  RoomResponse
-} from '@schemas'
-import {RoomSearch, RoomRequest} from '@types'
+import {roomSchemas} from '@schemas'
+import {RoomSearch, RoomRequest, RoomResponse, roomResponseSchema} from '@types'
 import {validate} from '@middleware'
 import {RoomEntity} from '@entities'
 

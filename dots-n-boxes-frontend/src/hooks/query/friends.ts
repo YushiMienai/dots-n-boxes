@@ -1,5 +1,5 @@
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query'
-import {IFriendRequest, IPlayer} from '@types'
+import {FriendRequest, Player} from '@types'
 import {friendsApi} from '@api'
 
 const FRIENDS_KEYS = {
@@ -11,21 +11,21 @@ const FRIENDS_KEYS = {
 
 // 1. Запросы (Queries)
 export const useFriendsList = () => {
-  return useQuery<IPlayer[]>({
+  return useQuery<Player[]>({
     queryKey: FRIENDS_KEYS.list,
     queryFn: friendsApi.getList
   })
 }
 
 export const useIncomingRequests = () => {
-  return useQuery<IFriendRequest[]>({
+  return useQuery<FriendRequest[]>({
     queryKey: FRIENDS_KEYS.incoming,
     queryFn: friendsApi.getIncomingRequests
   })
 }
 
 export const useOutgoingRequests = () => {
-  return useQuery<IFriendRequest[]>({
+  return useQuery<FriendRequest[]>({
     queryKey: FRIENDS_KEYS.outgoing,
     queryFn: friendsApi.getOutgoingRequests
   })

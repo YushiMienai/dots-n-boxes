@@ -2,7 +2,8 @@ import {FastifyInstance} from 'fastify'
 import {getCookie} from '@utils'
 import {GoogleAuthService, PlayerService} from '@services'
 import {InvalidTokenError} from '@errors'
-import {AuthRequest, AuthResponse, authSchemas, googleAuthSchema} from '@schemas'
+import {authSchemas, googleAuthSchema} from '@schemas'
+import {AuthRequest, AuthResponse} from '@types'
 import {validate} from '@middleware'
 
 declare module 'fastify' {

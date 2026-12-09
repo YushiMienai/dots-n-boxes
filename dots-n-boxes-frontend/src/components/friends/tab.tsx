@@ -1,9 +1,9 @@
 import {JSX} from 'react'
-import {IFriendRequest} from '@types'
+import {FriendRequest} from '@types'
 
 interface TabProps {
   isPending: boolean
-  list: IFriendRequest[]
+  list: FriendRequest[]
   emptyTitle: string
   emptyText: string
   buttons: (regId: string) => JSX.Element
