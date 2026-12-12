@@ -1,12 +1,17 @@
+import {Player} from '@types'
+import {ResetVotesList} from './resetVotesList.tsx'
+
 interface ResetConfirmModalProps {
   isOpen: boolean
-  requesterName?: string
+  requester: Player
   onConfirm: () => void
   onDecline: () => void
+  players: Player[]
+  resetVoteYes: string[]
 }
 
 export const ResetConfirmModal = (
-  {isOpen, requesterName = 'Соперник', onConfirm, onDecline}: ResetConfirmModalProps) => {
+  {isOpen, requester, onConfirm, onDecline, players, resetVoteYes}: ResetConfirmModalProps) => {
   if (!isOpen) return null
 
   return (
@@ -21,26 +26,15 @@ export const ResetConfirmModal = (
         </h2>
 
         <p className='modal-description'>
-          <strong>{requesterName}</strong> предлагает начать партию заново. Весь текущий прогресс будет потерян.
+          <strong>{requester.name}</strong> предлагает начать партию заново. Весь текущий прогресс будет потерян.
         </p>
-
-        <div className='modal-actions'>
-          <button
-            type='button'
-            onClick={onDecline}
-            className='modal-btn-decline'
-          >
-            Отказаться
-          </button>
-
-          <button
-            type='button'
-            onClick={onConfirm}
-            className='modal-btn-confirm'
-          >
-            Согласиться
-          </button>
-        </div>
+        <ResetVotesList
+          players={players}
+          requesterId={requester.id}
+          resetVoteYes={resetVoteYes}
+          onDecline={onDecline}
+          onConfirm={onConfirm}
+        />
       </div>
     </div>
   )

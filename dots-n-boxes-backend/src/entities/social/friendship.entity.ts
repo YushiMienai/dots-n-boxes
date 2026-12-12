@@ -7,7 +7,7 @@ import {
   ManyToOne,
   JoinColumn
 } from 'typeorm'
-import {EFriendshipStatus, Friendship} from '@types'
+import {EFriendshipStatus, Friendship, Player} from '@types'
 import {PlayerEntity} from '../game/player.entity'
 
 /**
@@ -25,14 +25,14 @@ export class FriendshipEntity implements Friendship {
 
   @ManyToOne(() => PlayerEntity, {onDelete: 'CASCADE'})
   @JoinColumn({name: 'user_a_id'})
-  userA: PlayerEntity
+  userA: Player
 
   @Column({type: 'uuid'})
   userBId: string
 
   @ManyToOne(() => PlayerEntity, {onDelete: 'CASCADE'})
   @JoinColumn({name: 'user_b_id'})
-  userB: PlayerEntity
+  userB: Player
 
   @Column({type: 'text', default: EFriendshipStatus.PENDING})
   status: EFriendshipStatus

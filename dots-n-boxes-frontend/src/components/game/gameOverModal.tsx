@@ -1,5 +1,6 @@
-import {GameState} from '@types'
+import {GameState, Player} from '@types'
 import {calculateScores, getPlayerColor} from '@utils'
+import {ResetVotesList} from './resetVotesList.tsx'
 
 interface GameOverModalProps {
   isOpen: boolean
@@ -10,9 +11,9 @@ interface GameOverModalProps {
   /** Пришёл запрос реванша от соперника — показываем встроенную панель. */
   isRematchRequested?: boolean
   /** Имя того, кто просит реванш (для текста). */
-  rematchRequesterName?: string
-  onRematchConfirm?: () => void
-  onRematchDecline?: () => void
+  requester: Player
+  onConfirm: () => void
+  onDecline: () => void
 }
 
 export const GameOverModal = (
@@ -23,9 +24,9 @@ export const GameOverModal = (
     onPlayAgain,
     onClose,
     isRematchRequested = false,
-    rematchRequesterName = 'Соперник',
-    onRematchConfirm,
-    onRematchDecline,
+    requester,
+    onConfirm,
+    onDecline,
   }: GameOverModalProps,
 ) => {
   if (!isOpen) return null
@@ -46,11 +47,6 @@ export const GameOverModal = (
       ? ['🎉', '🎊', '🎉', '🎊']
       : ['💧', '💧', '💧', '💧']
 
-  // Две плашки: «вы» и соперник — вместо длинного списка.
-  // Порядок фиксирован (вы всегда слева), чтобы глаз не бегал.
-  const me = gameState.players.find(p => p.id === currentPlayerId)
-  const rival = gameState.players.find(p => p.id !== currentPlayerId)
-
   const card = (player: typeof me, label: string) => {
     if (!player) return null
     const score = scores[player.id] ?? 0
@@ -68,6 +64,12 @@ export const GameOverModal = (
       </div>
     )
   }
+
+  // Две плашки: «вы» и соперник — вместо длинного списка.
+  // Порядок фиксирован (вы всегда слева), чтобы глаз не бегал.
+  const me = gameState.players.find(p => p.id === currentPlayerId)
+  const rivals = gameState.players.filter(p => p.id !== currentPlayerId)
+    .map(p => card(p, 'Соперник'))
 
   return (
     <div className='modal-overlay'>
@@ -95,7 +97,7 @@ export const GameOverModal = (
 
         <div className='game-over-scores'>
           {card(me, 'Вы')}
-          {card(rival, 'Соперник')}
+          {rivals}
         </div>
 
         <div className='modal-actions game-over-actions'>
@@ -120,25 +122,16 @@ export const GameOverModal = (
           <div className='game-over-rematch' role='group' aria-label='Запрос реванша'>
             <p className='game-over-rematch-title'>Реванш?</p>
             <p className='game-over-rematch-desc'>
-              <strong>{rematchRequesterName}</strong> предлагает начать партию заново.
+              <strong>{requester.name}</strong> предлагает начать партию заново.
               Весь текущий прогресс будет потерян.
             </p>
-            <div className='game-over-rematch-actions'>
-              <button
-                type='button'
-                onClick={onRematchDecline}
-                className='modal-btn-decline'
-              >
-                Отказаться
-              </button>
-              <button
-                type='button'
-                onClick={onRematchConfirm}
-                className='modal-btn-confirm'
-              >
-                Согласиться
-              </button>
-            </div>
+            <ResetVotesList
+              resetVoteYes={gameState.resetVoteYes}
+              requesterId={requester.id}
+              players={gameState.players}
+              onConfirm={onConfirm}
+              onDecline={onDecline}
+            />
           </div>
         )}
       </div>

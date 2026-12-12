@@ -3,9 +3,16 @@ import {EFriendshipStatus} from './enum'
 import {z} from 'zod'
 
 export const playerSearchSchema = z.object({
+  name: z.string().trim().min(1),
+})
+export type PlayerSearch = z.infer<typeof playerSearchSchema>
+
+export const playerPreviewSchema = z.object({
   id: z.uuid(),
   name: z.string()
 })
+
+export type PlayerPreview = z.infer<typeof playerPreviewSchema>
 
 export type Friendship = {
   id: string
@@ -19,8 +26,6 @@ export type Friendship = {
   userB?: Player
 }
 
-export type PlayerSearch = z.infer<typeof playerSearchSchema>
-
 export const friendRequestSchema = z.object({
   id: z.uuid(),
   player: playerSchema,
@@ -29,7 +34,7 @@ export const friendRequestSchema = z.object({
 
 export const friendPendingRequestSchema = z.object({
   id: z.uuid(),
-  player: playerSearchSchema,
+  player: playerPreviewSchema,
   createdAt: z.coerce.date()
 })
 

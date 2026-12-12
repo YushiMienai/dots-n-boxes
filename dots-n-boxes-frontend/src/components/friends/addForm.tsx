@@ -1,6 +1,6 @@
 import {useState, useEffect, SubmitEvent} from 'react'
 import {useSendFriendRequest, useSearchPlayers} from '@hooks'
-import {PlayerSearch} from '@types'
+import {PlayerPreview} from '@types'
 
 interface AddFormProps {
   setActiveTab: (tab: 'friends' | 'incoming' | 'outgoing') => void
@@ -11,7 +11,7 @@ export const AddForm = ({setActiveTab}: AddFormProps) => {
 
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerSearch | null>(null)
+  const [selectedPlayer, setSelectedPlayer] = useState<PlayerPreview | null>(null)
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
 
   // Задержка 300мс, чтобы не отправлять запрос на каждую букву
@@ -30,7 +30,7 @@ export const AddForm = ({setActiveTab}: AddFormProps) => {
     setIsDropdownOpen(true)
   }
 
-  const handleSelectPlayer = (player: PlayerSearch) => {
+  const handleSelectPlayer = (player: PlayerPreview) => {
     setSelectedPlayer(player)
     setQuery(player.name)
     setIsDropdownOpen(false)

@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {PlayerSearch} from './friendship'
+import {PlayerPreview} from './friendship'
 
 export const authRequestSchema = z.object({
   name: z.string()
@@ -18,7 +18,7 @@ export const authResponseSchema = z.object({
   roomId: z.string().optional()
 })
 
-export type Profile = PlayerSearch & {
+export type Profile = PlayerPreview & {
   email?: string
   joinedAt: Date
 }

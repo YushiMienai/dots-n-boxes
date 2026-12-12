@@ -213,6 +213,7 @@ export class GameManager {
       status: EGameStatus.WAITING,
       winnerId: null,
       resetVoteYes: [],
+      resetVoteRequester: ''
     }
 
     if (gameType === EGameType.BLITZ) {
@@ -438,13 +439,18 @@ export class GameManager {
     const game = this.games.get(roomId)
     if (!game) throw new Error('Game not found')
 
-    if (answer) game.resetVoteYes.push(playerId)
-    else {
+    if (game.resetVoteRequester === '') throw new Error('No one started a reset vote')
+
+    if (!answer) {
       game.resetVoteYes = []
+      game.resetVoteRequester = ''
       return game
     }
+    if (game.resetVoteRequester === playerId) throw new Error('Requester cannot vote')
 
-    if (game.resetVoteYes.length === game.players.length) {
+    if (answer) game.resetVoteYes.push(playerId)
+
+    if (game.resetVoteYes.length === game.players.length - 1) {
       const newGame = this.createInitialGameState(roomId, game.roomName, game.maxPlayers, game.boardSize, game.gameType)
       newGame.players = game.players
       newGame.status = EGameStatus.IN_PROGRESS
@@ -453,6 +459,14 @@ export class GameManager {
       return newGame
     }
 
+    return game
+  }
+
+  async handleSetVoteRequester(roomId: string, playerId: string) {
+    const game = this.games.get(roomId)
+    if (!game) throw new Error('Game not found')
+
+    game.resetVoteRequester = playerId
     return game
   }
 }

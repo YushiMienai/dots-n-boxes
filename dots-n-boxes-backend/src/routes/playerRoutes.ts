@@ -3,8 +3,7 @@ import {PlayerService, RoomService} from '@services'
 import {verifyJWT} from '@hooks'
 import {playerSchema} from '@schemas'
 import {validate} from '@middleware'
-import {EAccessLevel, PlayerSearch} from '@types'
-import {PlayerEntity} from '@entities'
+import {EAccessLevel, PlayerPreview, PlayerSearch} from '@types'
 
 export async function playerRoutes(fastify: FastifyInstance) {
   const playerService = new PlayerService()
@@ -45,8 +44,7 @@ export async function playerRoutes(fastify: FastifyInstance) {
       playerService.getById(request.player.id)
   )
 
-  // TODO Разобраться с Querystring
-  fastify.get<{Querystring: PlayerSearch, Reply: PlayerSearch[] | null}>('/player/search',
+  fastify.get<{Querystring: PlayerSearch, Reply: PlayerPreview[] | null}>('/player/search',
     {preHandler: validate(playerSchema.search.querystring, 'query')},
     async (request) => {
       if (!request.query.name) {

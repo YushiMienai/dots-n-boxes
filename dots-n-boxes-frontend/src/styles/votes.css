@@ -1,0 +1,29 @@
+@layer components {
+    .reset-votes-list {
+        @apply my-4 flex list-none flex-col gap-2 p-0 text-left;
+    }
+
+    .reset-vote-item {
+        @apply flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3.5 py-2.5 transition-colors duration-200;
+    }
+
+    .reset-vote-item.is-agreed {
+        @apply border-emerald-200 bg-emerald-50/70;
+    }
+
+    .reset-vote-name {
+        @apply truncate text-sm font-medium text-slate-700;
+    }
+
+    .reset-vote-item.is-agreed .reset-vote-name {
+        @apply text-slate-900;
+    }
+
+    .reset-vote-status {
+        @apply inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-100/80 px-2.5 py-0.5 text-xs font-medium text-amber-700;
+    }
+
+    .reset-vote-item.is-agreed .reset-vote-status {
+        @apply bg-emerald-100 font-semibold text-emerald-700;
+    }
+}

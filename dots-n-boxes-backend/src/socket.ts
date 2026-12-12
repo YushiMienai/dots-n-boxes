@@ -161,7 +161,8 @@ export function setupSocket(fastify: FastifyInstance) {
 
     socket.on('reset-request', async ({roomId}, callback) => {
       try {
-        socket.to(`room:${roomId}`).emit('reset-request')
+        const state = await gameManager.handleSetVoteRequester(roomId, socket.data.playerId)
+        socket.to(`room:${roomId}`).emit('reset-request', state)
         callback?.({success: true})
       } catch (err) {
         callback?.({success: false, error: (err as Error).message})

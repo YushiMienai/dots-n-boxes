@@ -16,6 +16,7 @@ export const useRoomSocket = () => {
 
     // 1. Подписка на game-state
     const handleGameState = (state: GameState) => {
+      if (state.resetVoteYes.length === 0) setAskResetConfirm(false)
       setGameState(state)
       setIsLoading(false)
     }
@@ -30,7 +31,9 @@ export const useRoomSocket = () => {
       })
     }
 
-    const handleResetRequest = () => {
+    const handleResetRequest = (state: GameState) => {
+      console.log(state)
+      setGameState(state)
       setAskResetConfirm(true)
     }
 

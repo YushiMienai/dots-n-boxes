@@ -35,6 +35,7 @@ export type GameStateClassic = {
   status?: EGameStatus
   winnerId?: string | null
   resetVoteYes: string[]
+  resetVoteRequester: string
   gameType: EGameType.CLASSIC
 }
 

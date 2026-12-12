@@ -8,6 +8,7 @@ export const GameBoard = () => {
   const {makeMove, resetAnswer, resetRequest} = useGameMoves({roomId})
   const [gameOverDismissed, setGameOverDismissed] = useState(false)
   const currentPlayerId = useAuthStore(state => state.id)
+  const currentPlayerName = useAuthStore(state => state.name)
 
   const isFinished = gameState?.status === 'FINISHED'
   const isGameOverOpen = isFinished && !gameOverDismissed
@@ -22,11 +23,12 @@ export const GameBoard = () => {
     return <Loader title='Загрузка комнаты...' />
   }
 
-  const rival = gameState.players.find(p => p.id !== currentPlayerId)
+  const requester = gameState.players.find(p => p.id === gameState.resetVoteRequester)
+    || {id: currentPlayerId, name: currentPlayerName, isOnline: true}
 
   const handleRematchConfirm = () => {
     resetAnswer(true)
-    setAskResetConfirm(false)
+    //setAskResetConfirm(false)
   }
 
   const handleRematchDecline = () => {
@@ -43,7 +45,10 @@ export const GameBoard = () => {
       <GameCard
         roomId={roomId}
         gameState={gameState}
-        reset={resetRequest}
+        reset={() => {
+          setAskResetConfirm(true)
+          resetRequest()
+        }}
       />
       <GameCanvas
         gameState={gameState}
@@ -55,6 +60,9 @@ export const GameBoard = () => {
           отдельную модалку не показываем, чтобы не было «модалки над модалкой». */}
       {!isGameOverOpen && (
         <ResetConfirmModal
+          players={gameState.players}
+          resetVoteYes={gameState.resetVoteYes}
+          requester={requester}
           isOpen={askResetConfirm}
           onConfirm={handleRematchConfirm}
           onDecline={handleRematchDecline}
@@ -64,12 +72,15 @@ export const GameBoard = () => {
         isOpen={isGameOverOpen}
         gameState={gameState}
         currentPlayerId={currentPlayerId}
-        onPlayAgain={resetRequest}
+        onPlayAgain={() => {
+          setAskResetConfirm(true)
+          resetRequest()
+        }}
         onClose={() => setGameOverDismissed(true)}
         isRematchRequested={isGameOverOpen && askResetConfirm}
-        rematchRequesterName={rival?.name}
-        onRematchConfirm={handleRematchConfirm}
-        onRematchDecline={handleRematchDecline}
+        requester={requester}
+        onConfirm={handleRematchConfirm}
+        onDecline={handleRematchDecline}
       />
     </Page>
   )

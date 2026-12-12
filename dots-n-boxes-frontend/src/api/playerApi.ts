@@ -1,12 +1,12 @@
 import {apiClient} from './apiClient'
 import {API_CONFIG} from '@config'
-import {Player, PlayerSearch, Profile} from '@types'
+import {Player, PlayerPreview, Profile} from '@types'
 
 const playerEndpoints = API_CONFIG.endpoints.player
 
 export const playerApi = {
-  findByName: async (name: string): Promise<PlayerSearch[]> => {
-    const {data} = await apiClient.get<PlayerSearch[]>(playerEndpoints.findByName(name))
+  findByName: async (name: string): Promise<PlayerPreview[]> => {
+    const {data} = await apiClient.get<PlayerPreview[]>(playerEndpoints.findByName(name))
     return data
   },
   enterRoom: (id: string, password?: string) => apiClient.put(playerEndpoints.room.enter(id), {password}),
