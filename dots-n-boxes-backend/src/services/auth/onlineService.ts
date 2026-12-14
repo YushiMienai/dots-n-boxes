@@ -2,8 +2,6 @@ export class OnlineService {
   private onlinePlayers = new Map<string, Set<string>>()
 
   setPlayerOnline(playerId: string, socketId: string, isOnline: boolean) {
-    console.log('onlinePlayers', this.onlinePlayers)
-    console.log('setPlayerOnline', playerId, socketId, isOnline)
     if (isOnline) {
       if (!this.onlinePlayers.has(playerId)) {
         this.onlinePlayers.set(playerId, new Set())
@@ -14,10 +12,8 @@ export class OnlineService {
       if (!sockets) return
 
       sockets.delete(socketId)
-      if (sockets.size === 0) {
-        console.log('delete from online', playerId)
-        this.onlinePlayers.delete(playerId)
-      }
+
+      if (sockets.size === 0) this.onlinePlayers.delete(playerId)
     }
   }
 

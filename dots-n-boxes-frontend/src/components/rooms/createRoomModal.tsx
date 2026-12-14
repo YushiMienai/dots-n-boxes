@@ -12,7 +12,7 @@ interface CreateRoomModalProps {
 const initialState: RoomRequest = {
   name: '',
   maxPlayers: 2,
-  boardSize: 10,
+  boardSize: 5,
   accessLevel: EAccessLevel.PUBLIC,
   password: undefined,
   gameType: EGameType.CLASSIC

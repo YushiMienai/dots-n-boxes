@@ -1,12 +1,15 @@
 import {useEffect, useState} from 'react'
 import {useParams, useNavigate} from 'react-router-dom'
 import {toast} from 'react-hot-toast'
-import {socket} from '@utils'
+import {emitAck, socket} from '@utils'
 import {GameState} from '@types'
+import {usePlayerStore} from '@stores'
+import {SocketError} from '../utils/socketEmit.ts'
 
 export const useRoomSocket = () => {
   const {id: roomId} = useParams<{id: string}>()
   const navigate = useNavigate()
+  const leaveRoom = usePlayerStore(state => state.leaveRoom)
   const [gameState, setGameState] = useState<GameState | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [askResetConfirm, setAskResetConfirm] = useState(false)
@@ -22,17 +25,23 @@ export const useRoomSocket = () => {
     }
 
     const handleConnect = () => {
-      // При каждом (пере)подключении — join-room
-      socket.emit('join-room', {roomId}, (response: {success: boolean, error?: string}) => {
-        if (!response.success) {
-          toast.error(response.error || 'Не удалось войти в комнату')
-          navigate('/rooms')
+      emitAck('join-room', {roomId}).catch((err: Error) => {
+        const e = err as SocketError
+
+        if (e.code === 'ROOM_NOT_FOUND') {
+          leaveRoom()
+          toast.error('Комната больше не существует')
+        } else if (e.code === 'ROOM_IS_FULL') {
+          toast.error('Комната заполнена')
+        } else {
+          toast.error(e.message || 'Не удалось войти в комнату')
         }
+
+        navigate('/rooms')
       })
     }
 
     const handleResetRequest = (state: GameState) => {
-      console.log(state)
       setGameState(state)
       setAskResetConfirm(true)
     }
@@ -49,7 +58,7 @@ export const useRoomSocket = () => {
       socket.off('game-state', handleGameState)
       socket.off('connect', handleConnect)
       socket.off('reset-request', handleResetRequest)
-      socket.emit('leave-room')
+      emitAck('leave-room')
     }
   }, [roomId, navigate])
 

@@ -1,32 +1,37 @@
 import {useNavigate} from 'react-router-dom'
 import {useMutation} from '@tanstack/react-query'
 import {usePlayerStore} from '@stores'
-import {playerApi} from '@api'
+import {emitAck} from '@utils'
 
 /**
- * Вход в комнату — только HTTP.
+ * Вход в комнату — по сокету.
  *
  * Что делает:
- * - PUT /player/room/:id — бэк проверяет пароль, пишет
- *   players.game_room_id в БД.
- * - enterRoom(roomId) — кладёт currentRoomId в стор.
- * - navigate(`/rooms/${roomId}`) — переход в комнату.
+ * - emitAck('join-room', {roomId, password}) → сервер:
+ *     RoomService.assertPassword (если комната закрытая) →
+ *     GameManager.handlePlayerJoin (проверка RoomNotFound/RoomFull,
+ *     добавление в GameState.players, bindSocket) →
+ *     socket.join(`room:${roomId}`) → io.emit('game-state').
+ * - onSuccess: enterRoom(roomId) в playerStore + navigate на /rooms/:id.
  *
- * Что НЕ делает:
- * - Не отправляет socket.emit('join-room'). Это делает GameBoard
- *   в useEffect при монтировании. Логика: HTTP — «можно войти» +
- *   «запомнить, где я», сокет — «я здесь, покажи меня остальным».
+ * Источник правды «кто в какой комнате» — GameManager (память),
+ * не БД и не localStorage. playerStore.currentRoomId — это лишь
+ * клиентское намерение/кэш для UI, сервер его не читает.
  *
- * Пароль передаётся в HTTP-теле. Никакой проверки на фронте —
- * только на бэке (RoomService.getRoomForEntry). Невалидный пароль
- * → 4xx от playerApi → onError → toast (через QueryClient).
+ * Ошибки (RoomNotFound, RoomFull, RoomPasswordRequired/Invalid,
+ * таймаут ack) приходят как rejected Promise из emitAck и
+ * обрабатываются в onError (toast + navigate('/rooms')).
+ * emitAck не показывает toast сам — это UI-слой.
+ *
+ * Пароль не сохраняется в playerStore и не персистится:
+ * он нужен только на один вызов join-room.
  */
 export const useEnterRoom = () => {
   const enterRoom = usePlayerStore(state => state.enterRoom)
   const navigate = useNavigate()
 
   return useMutation({
-    mutationFn: ({roomId, password}: {roomId: string; password?: string}) => playerApi.enterRoom(roomId, password),
+    mutationFn: ({roomId, password}: {roomId: string; password?: string}) => emitAck('join-room', {roomId, password}),
     onSuccess: (_, {roomId}) => {
       enterRoom(roomId)
       navigate(`/rooms/${roomId}`)
@@ -35,40 +40,48 @@ export const useEnterRoom = () => {
 }
 
 /**
- * Выход из комнаты — только HTTP.
+ * Явный выход из комнаты — по сокету.
  *
  * Что делает:
- * - DELETE /player/room — бэк чистит players.game_room_id в БД.
- * - leaveRoom() в сторе — обнуляет currentRoomId.
- * - navigate('/rooms') — переход на список комнат.
+ * - emitAck('leave-room') → сервер:
+ *     socket.leave(`room:${roomId}`) →
+ *     GameManager.handleLeaveRoom(socketId) (удаление игрока из
+ *     GameState.players; если игра шла — комната возвращается в WAITING;
+ *     если игроков не осталось — комната удаляется из RoomService и
+ *     GameManager) →
+ *     io.emit('game-state') остальным.
+ * - onSuccess: leaveRoom() в playerStore + navigate('/rooms').
  *
- * Что НЕ делает:
- * - Не отправляет socket.emit('leave-room'). Это делает GameBoard
- *   в cleanup useEffect при размонтировании. Логика такая:
- *   HTTP фиксирует выход в БД, а сокет отписывается от событий
- *   (socket.leave + gameManager.handlePlayerLeave) при уходе со страницы.
- *
- * Порядок важен: сначала HTTP (БД), потом размонтирование GameBoard
- * (сокет). Если сделать наоборот — GameBoard может размонтироваться
- * раньше, чем HTTP-запрос завершится, и игрок останется в GameManager
- * «фантомом» до disconnect.
+ * handleLeaveRoom может вернуть null (нет binding в socketToPlayer
+ * или игры уже нет в Map). Это не ошибка: сервер всё равно отвечает
+ * {success: true}, клиент уходит на /rooms. null означает лишь
+ * «нечего рассылать остальным».
  *
  * Явный выход vs закрытие вкладки:
- * - Здесь — явный выход (кнопка «Выйти»). Полное удаление игрока
- *   из game_room_id (БД) и из GameManager (через leave-room).
- * - При закрытии вкладки — useLeaveRoom НЕ вызывается. Сработает
- *   socket.disconnect → gameManager.handleDisconnect (мягкое
- *   отключение: isOnline = false, game_room_id в БД сохраняется).
+ * - Здесь — явный выход (кнопка «Выйти»): игрок удаляется из
+ *   GameState.players и из socketToPlayer.
+ * - При закрытии вкладки useLeaveRoom НЕ вызывается; срабатывает
+ *   socket.disconnect → GameManager.handleDisconnect (мягкое
+ *   отключение: isOnline = false, игрок остаётся в GameState.players,
+ *   чтобы вернуться после reconnect с тем же playerId).
  *
  * F5 не ломается: useLeaveRoom не вызывается, GameBoard
- * перемонтируется и снова отправит join-room.
+ * перемонтируется и снова отправит join-room; handlePlayerJoin
+ * найдёт existingPlayer и обновит isOnline.
+ *
+ * ВАЖНО: leave-room в cleanup useEffect (GameBoard) — отдельный
+ * вызов socket.emit('leave-room') без ack. Здесь — осознанный
+ * выход пользователя, поэтому нужен ack и обработка результата.
+ * Не дублируйте: если кнопка «Выйти» вызывает useLeaveRoom,
+ * cleanup не должен слать leave-room повторно (или должен быть
+ * идемпотентным — сервер это терпит: нет roomId → {success:true}).
  */
 export const useLeaveRoom = () => {
   const leaveRoom = usePlayerStore(state => state.leaveRoom)
   const navigate = useNavigate()
 
   return useMutation({
-    mutationFn: () => playerApi.leaveRoom(),
+    mutationFn: () => emitAck('leave-room'),
     onSuccess: () => {
       leaveRoom()
       navigate('/rooms')

@@ -99,7 +99,6 @@ export const RoomList = () => {
           onSearchNameChange={setSearchName}
           selectFilters={selectFilters}
           onSelectFilterChange={handleSelectFilterChange}
-          hasActiveFilters={hasActiveFilters}
           onReset={resetFilters}
         />
 

@@ -41,7 +41,7 @@ export async function authRoutes(fastify: FastifyInstance) {
         userAgent: request.headers['user-agent'],
         ipAddress: request.ip
       })
-      const roomId = await fastify.playerService.getCurrentRoom(player.id)
+      const roomId = fastify.gameManager.getRoomIdByPlayerId(player.id)
       reply.header('Set-Cookie',
         `refreshToken=${refreshToken}; HttpOnly; Path=/; Max-Age=604800; Secure; SameSite=None`
       )

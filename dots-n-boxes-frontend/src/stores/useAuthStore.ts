@@ -33,7 +33,6 @@ export const useAuthStore = create<AuthStore>()(
         socket.connect()
       },
       logout: () => {
-        console.log('socket.disconnect')
         set(initialAuthState)
         socket.disconnect()
       },

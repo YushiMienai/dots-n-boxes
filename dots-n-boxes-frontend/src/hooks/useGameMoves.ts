@@ -1,6 +1,5 @@
 import {toast} from 'react-hot-toast'
-import {socket} from '@utils'
-import {MoveResponse} from '@types'
+import {emitAck} from '@utils'
 
 interface UseGameMovesProps {
   roomId: string | undefined
@@ -9,22 +8,22 @@ interface UseGameMovesProps {
 export const useGameMoves = ({roomId}: UseGameMovesProps) => {
   const makeMove = (lineId: string) => {
     if (!roomId) return
-    socket.emit('move', {roomId, lineId}, (res: MoveResponse) => {
-      if (!res.success) toast.error(res.error)
+    emitAck('move', {roomId, lineId}).catch((err: Error) => {
+      toast.error(err.message)
     })
   }
 
   const resetRequest = () => {
     if (!roomId) return
-    socket.emit('reset-request', {roomId}, (res: MoveResponse)=> {
-      if (!res.success) toast.error(res.error)
+    emitAck('reset-request', {roomId}).catch((err: Error) => {
+      toast.error(err.message)
     })
   }
 
   const resetAnswer = (answer: boolean) => {
     if (!roomId) return
-    socket.emit('reset-answer', {roomId, answer}, (res: MoveResponse)=> {
-      if (!res.success) toast.error(res.error)
+    emitAck('reset-answer', {roomId, answer}).catch((err: Error) => {
+      toast.error(err.message)
     })
   }
 

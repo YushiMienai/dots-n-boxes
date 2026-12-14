@@ -18,14 +18,14 @@ export class PlayerEntity {
   @Column({type: 'varchar', length: 100, select: false})
   password: string
 
-  @ManyToOne(() => RoomEntity, room => room.players, {
+  /*@ManyToOne(() => RoomEntity, room => room.players, {
     nullable: true,
     onDelete: 'SET NULL'
   })
   gameRoom: RoomEntity | null
 
   @Column({type: 'uuid', nullable: true})
-  gameRoomId: string | null
+  gameRoomId: string | null*/
 
   @CreateDateColumn({type: 'timestamptz'})
   joinedAt: Date

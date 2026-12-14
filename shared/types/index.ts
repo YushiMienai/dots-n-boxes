@@ -5,5 +5,6 @@ export type {Friendship, FriendRequest, FriendPendingRequest, PlayerSearch, Play
 export {playerSearchSchema, friendRequestSchema, friendPendingRequestSchema, playerPreviewSchema} from './friendship'
 export type {Player, Cell, GameState, Line} from './game'
 export {playerSchema} from './game'
-export type {RoomResponse, RoomSearch, RoomRequest} from './room'
+export type {RoomResponse, RoomSearch, RoomRequest, RoomMeta} from './room'
 export {roomResponseSchema, roomBodySchema, roomSearchSchema} from './room'
+export type {SocketAck} from './socket'

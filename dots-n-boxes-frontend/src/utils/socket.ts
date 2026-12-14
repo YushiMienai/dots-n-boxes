@@ -18,7 +18,6 @@ export const socket = io(API_CONFIG.baseURL, {
 let isRefreshing = false
 
 socket.on('connect_error', async (err) => {
-  console.log('connection_error')
   if (err.message.includes('JWTExpired') && !isRefreshing) {
     isRefreshing = true
     try {

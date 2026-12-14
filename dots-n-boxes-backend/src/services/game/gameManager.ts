@@ -1,6 +1,6 @@
 import {EGameStatus, EGameType, Cell, GameState, Line, Player} from '@types'
 import {BOARD_SIZE} from '@constants'
-import {RoomService} from '../repository/roomService'
+import {RoomService} from './roomService'
 import {findClosedCells, isBorderLine} from '@utils'
 import {RoomFullError, RoomNotFound} from '@errors'
 
@@ -258,7 +258,7 @@ export class GameManager {
       // isOnline = false — при join обновим статус.
       // Это критично для проверки maxPlayers: без этого in-memory
       // game.players пуст и лимит не соблюдается.
-      if (room.players?.length) {
+      /*if (room.players?.length) {
         game.players = room.players.map(p => ({
           id: p.id,
           name: p.name,
@@ -268,7 +268,7 @@ export class GameManager {
           game.status = EGameStatus.IN_PROGRESS
           this.startTurnTimer(game)
         }
-      }
+      }*/
 
       this.games.set(roomId, game)
     }
@@ -296,7 +296,6 @@ export class GameManager {
       this.startTurnTimer(game)
     }
 
-    console.log('handlePlayerJoin', game)
     return game
   }
 
@@ -318,8 +317,8 @@ export class GameManager {
 
     const {roomId, playerId} = binding
     this.socketToPlayer.delete(socketId)
-
     const game = this.games.get(roomId)
+
     if (!game) return null
 
     game.players = game.players.filter(p => p.id !== playerId)
@@ -468,5 +467,12 @@ export class GameManager {
 
     game.resetVoteRequester = playerId
     return game
+  }
+
+  getRoomIdByPlayerId(playerId: string): string | undefined {
+    for (const [roomId, game] of this.games) {
+      if (game.players.some(p => p.id === playerId)) return roomId
+    }
+    return undefined
   }
 }

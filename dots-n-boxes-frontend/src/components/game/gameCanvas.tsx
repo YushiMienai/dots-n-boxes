@@ -1,8 +1,10 @@
 import {useMemo} from 'react'
-import {Stage, Layer, Line as KonvaLine, Rect} from 'react-konva'
+import {Stage, Layer} from 'react-konva'
 import {GameState, Line, Player} from '@types'
-import {BOARD_SIZE, CANVAS_PADDING, CELL_SIZE, EMPTY_CELL, FREE_LINE} from '@config'
+import {BOARD_SIZE, CANVAS_PADDING, CELL_SIZE, FREE_LINE} from '@config'
 import {getPlayerColor} from '@utils'
+import {BoardCell} from './boardCell.tsx'
+import {BoardLine} from './boardLine.tsx'
 
 interface GameCanvasProps {
   gameState: GameState
@@ -21,17 +23,11 @@ export const GameCanvas = ({gameState, onLineClick}: GameCanvasProps) => {
     const ownerColor = cell.ownerId ? getPlayerColor(cell.ownerId, gameState.players) : null
 
     return (
-      <Rect
+      <BoardCell
         key={`cell-${idx}`}
         x={col * CELL_SIZE}
         y={row * CELL_SIZE}
-        width={CELL_SIZE}
-        height={CELL_SIZE}
-        fill={ownerColor ?? EMPTY_CELL}
-        opacity={ownerColor ? 0.3 : 1}
-        stroke='#E2E8F0'
-        strokeWidth={1}
-        listening={false}
+        ownerColor={ownerColor}
       />
     )
   }), [gameState.cells, gameState.players, boardSize])
@@ -43,30 +39,19 @@ export const GameCanvas = ({gameState, onLineClick}: GameCanvasProps) => {
 
     const isDrawn = ownerId !== null
     const color = isDrawn ? getPlayerColor(ownerId, gameState.players) : FREE_LINE
-    const strokeWidth = (isDrawn) ? 4 : 2
+    //const strokeWidth = (isDrawn) ? 4 : 2
 
     const points = isHorizontal
       ? [col * CELL_SIZE, row * CELL_SIZE, (col + 1) * CELL_SIZE, row * CELL_SIZE]
       : [col * CELL_SIZE, row * CELL_SIZE, col * CELL_SIZE, (row + 1) * CELL_SIZE]
 
     return (
-      <KonvaLine
+      <BoardLine
         key={lineId}
         points={points}
-        stroke={color}
-        strokeWidth={strokeWidth}
-        hitStrokeWidth={20}
-        perfectDrawEnabled={false}
-        onClick={!isDrawn ? () => onLineClick(lineId) : undefined}
-        onMouseEnter={(e) => {
-          if (isDrawn) return
-          const stage = e.target.getStage()
-          if (stage) stage.container().style.cursor = 'pointer'
-        }}
-        onMouseLeave={(e) => {
-          const stage = e.target.getStage()
-          if (stage) stage.container().style.cursor = 'default'
-        }}
+        color={color}
+        isDrawn={isDrawn}
+        onClick={() => onLineClick(lineId)}
       />
     )
   })

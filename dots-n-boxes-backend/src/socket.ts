@@ -3,6 +3,7 @@ import {FastifyInstance} from 'fastify'
 import {FRONTEND_URL} from '@constants'
 import {Player} from '@types'
 import {styleText} from 'node:util'
+import {toAckError} from '@utils'
 
 /**
  * Socket.IO: подписка на комнату и рассылка game-state.
@@ -90,36 +91,31 @@ export function setupSocket(fastify: FastifyInstance) {
         socket.join(`room:${roomId}`)
         socket.data.roomId = roomId
 
-        // 3. Рассылаем ПОЛНОЕ состояние всем (включая себя)
-        console.log('emit game-state', state.roomName, state.gameType)
         io.to(`room:${roomId}`).emit('game-state', state)
 
         callback?.({success: true})
       } catch (err) {
-        callback?.({success: false, error: (err as Error).message})
+        callback?.(toAckError(err))
       }
     })
 
     socket.on('leave-room', async (callback) => {
       try {
         const roomId = socket.data.roomId
+
         if (!roomId) return callback?.({success: true})
 
-        // 1. Убираем из Socket.IO room
         socket.leave(`room:${roomId}`)
-
-        // 2. Убираем из GameManager (передаём socketId — GameManager найдёт игрока по индексу)
         const state = await gameManager.handleLeaveRoom(socket.id)
-        socket.data.roomId = null
 
-        // 3. Рассылаем новое состояние остальным
         if (state) {
           io.to(`room:${roomId}`).emit('game-state', state)
         }
 
+        socket.data.roomId = null
         callback?.({success: true})
       } catch (err) {
-        callback?.({success: false, error: (err as Error).message})
+        callback?.(toAckError(err))
       }
     })
 
@@ -155,7 +151,7 @@ export function setupSocket(fastify: FastifyInstance) {
 
         callback?.({success: true})
       } catch (err) {
-        callback?.({success: false, error: (err as Error).message})
+        callback?.(toAckError(err))
       }
     })
 
@@ -165,7 +161,7 @@ export function setupSocket(fastify: FastifyInstance) {
         socket.to(`room:${roomId}`).emit('reset-request', state)
         callback?.({success: true})
       } catch (err) {
-        callback?.({success: false, error: (err as Error).message})
+        callback?.(toAckError(err))
       }
     })
 
@@ -175,7 +171,7 @@ export function setupSocket(fastify: FastifyInstance) {
         io.to(`room:${roomId}`).emit('game-state', state)
         callback?.({success: true})
       } catch (err) {
-        callback?.({success: false, error: (err as Error).message})
+        callback?.(toAckError(err))
       }
     })
   })

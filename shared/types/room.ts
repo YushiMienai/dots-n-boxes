@@ -10,7 +10,7 @@ export const roomResponseSchema = z.object({
   boardSize: z.number(),
   gameType: z.enum(EGameType),
   currentPlayersCount: z.number(),
-  createdAt: z.date().transform(date => date.toISOString())
+  createdAt: z.date()//.transform(date => date.toISOString())
 })
 
 // Схема для query-параметров поиска (единая для фронта и бэка)
@@ -63,5 +63,6 @@ export const roomBodySchema = z
 
 // Типы, автоматически выведенные из схем
 export type RoomResponse = z.infer<typeof roomResponseSchema>
+export type RoomMeta = RoomResponse & {password: string | null}
 export type RoomSearch = z.infer<typeof roomSearchSchema>
 export type RoomRequest = z.infer<typeof roomBodySchema>
